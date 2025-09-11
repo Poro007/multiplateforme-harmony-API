@@ -2,17 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\SalonCollection;
+use App\Http\Resources\SalonResource;
 use App\Models\Salon;
 use Illuminate\Http\Request;
+
 
 class SalonController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index() : SalonCollection
     {
-        //
+        $salons = Salon::all();
+        return new SalonCollection($salons);
     }
 
     /**
@@ -26,17 +30,21 @@ class SalonController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request) : SalonResource
     {
-        //
+        // TODO validation
+        $salon = Salon::create([
+            'name' => $request->name
+        ]);
+        return new SalonResource($salon);
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Salon $salon)
+    public function show(Salon $salon) : SalonResource
     {
-        //
+        return new SalonResource($salon);
     }
 
     /**
