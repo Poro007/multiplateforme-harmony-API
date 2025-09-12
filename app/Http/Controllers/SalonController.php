@@ -58,16 +58,21 @@ class SalonController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Salon $salon)
+    public function update(Request $request, Salon $salon) : SalonResource
     {
-        //
+        $salon->update([
+            'name' => $request->name
+        ]);
+
+        return new SalonResource($salon);
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Salon $salon)
+    public function destroy(Salon $salon) : SalonResource
     {
-        //
+        $salon->delete();
+        return new SalonResource($salon);
     }
 }

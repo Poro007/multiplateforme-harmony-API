@@ -1,0 +1,20 @@
+<?php
+
+use App\Http\Controllers\SalonController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+
+Route::get('/user', function (Request $request) {
+    return $request->user();
+})->middleware('auth:sanctum');
+
+Route::prefix('salons')
+    ->controller(SalonController::class)
+    ->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::get('/{salon}', 'show');
+        Route::put('/{salon}', 'update');
+        Route::delete('/{salon}', 'destroy');
+    });
