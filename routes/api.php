@@ -9,6 +9,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
+// route ressemble à : localhost/api/salons
 Route::prefix('salons')
     ->controller(SalonController::class)
     ->group(function () {
