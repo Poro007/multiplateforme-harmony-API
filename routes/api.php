@@ -17,5 +17,9 @@ Route::prefix('salons')
         Route::post('/', 'store');
         Route::get('/{salon}', 'show');
         Route::put('/{salon}', 'update');
-        Route::delete('/{salon}', 'destroy');
-    });
+        Route::delete('/{salon}', 'destroy')->middleware('isAdmin');
+    })
+    //je le garde en commentaire jusqua ce que l'auth soit en place
+    //TODO AUTH
+    //->middleware('auth:sanctum')
+;
