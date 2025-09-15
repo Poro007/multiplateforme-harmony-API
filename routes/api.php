@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\SalonController;
+use App\Http\Controllers\SalonMembersController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -23,3 +24,16 @@ Route::prefix('salons')
     //TODO AUTH
     //->middleware('auth:sanctum')
 ;
+
+Route::prefix('salons_members')
+    ->controller(SalonMembersController::class)
+    ->group(function () {
+        Route::get('/', 'index');
+        Route::get('/{salon}/members', 'members');
+        Route::get('/{user}/salons', 'salons_user');
+        Route::post('/{salon}/members', 'addMember');
+        Route::delete('/{salon}/members/{user}', 'removeMember')->middleware('isAdmin');
+    });
+    //je le garde en commentaire jusqua ce que l'auth soit en place
+    //TODO AUTH
+    //->middleware('auth:sanctum')
