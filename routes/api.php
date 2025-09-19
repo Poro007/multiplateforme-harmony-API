@@ -29,9 +29,13 @@ Route::prefix('salons_members')
     ->controller(SalonMembersController::class)
     ->group(function () {
         Route::get('/', 'index');
+        //get les id de toutes les user qui font partis d'un salon
         Route::get('/{salon}/members', 'members');
+        //get les id de tous les salons ou un certain user fait partis
         Route::get('/{user}/salons', 'salons_user');
+        // permet de rajouter un membre a un salon
         Route::post('/{salon}/members', 'addMember');
+        // permet de retirer un membre d'un salon
         Route::delete('/{salon}/members/{user}', 'removeMember')->middleware('isAdmin');
     });
     //je le garde en commentaire jusqua ce que l'auth soit en place
