@@ -6,6 +6,7 @@ use App\Http\Resources\SalonCollection;
 use App\Http\Resources\SalonResource;
 use App\Models\Salon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redis;
 
 
 class SalonController extends Controller
@@ -74,5 +75,27 @@ class SalonController extends Controller
     {
         $salon->delete();
         return new SalonResource($salon);
+    }
+
+    /**
+     * test avec redis
+     */
+    public function testRedis()
+    {
+
+        $salon = Salon::first();
+        if (!$salon) {
+            return response()->json(['error' => 'Aucun salon trouvé'], 404);
+        }
+
+
+
+        // Stocker le salon dans Redis
+        Redis::set('salon:test', $salon->toJson());
+
+        // Lire le salon depuis Redis
+        $cachedSalon = json_decode(Redis::get('salon:test'), true);
+
+        return response()->json(['cached_salon' => $cachedSalon]);
     }
 }

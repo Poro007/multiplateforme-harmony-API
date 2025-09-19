@@ -16,8 +16,10 @@ Route::prefix('salons')
     ->group(function () {
         Route::get('/', 'index');
         Route::post('/', 'store');
+        Route::get('/r', 'testRedis');
         Route::get('/{salon}', 'show');
         Route::put('/{salon}', 'update');
+
         Route::delete('/{salon}', 'destroy')->middleware('isAdmin');
     })
     //je le garde en commentaire jusqua ce que l'auth soit en place
