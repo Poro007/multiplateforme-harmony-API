@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\Salon_membersCollection;
 use App\Models\Dm;
 use Illuminate\Http\Request;
 

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('password');
             $table->boolean('light_mode')->default(true);
-            $table->string('role')->default('user');
+            $table->boolean('is_admin')->default(false);
             $table->string('language')->default('fr');
             $table->rememberToken();
             $table->timestamps();
