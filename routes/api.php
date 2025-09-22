@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
 use Illuminate\Http\Request;
@@ -9,6 +10,22 @@ use Illuminate\Support\Facades\Route;
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
+
+
+// Messages
+Route::prefix('messages')
+    ->controller(MessageController::class)
+    ->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::get('/{message}', 'show');
+        Route::put('/{message}', 'update');
+
+        Route::delete('/{message}', 'destroy')->middleware('isAdmin');
+    });
+//je le garde en commentaire jusqua ce que l'auth soit en place
+//TODO AUTH
+//->middleware('auth:sanctum')
 
 // route ressemble à : localhost/api/salons
 Route::prefix('salons')
