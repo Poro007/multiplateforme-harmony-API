@@ -36,7 +36,7 @@ Route::prefix('salons_members')
         //get les id de tous les salons ou un certain user fait partis
         Route::get('/{user}/salons', 'salons_user');
         // permet de rajouter un membre a un salon
-        Route::post('/{salon}/members', 'addMember');
+        Route::post('salons/members', 'store');
         // permet de retirer un membre d'un salon
         Route::delete('/{salon}/members/{user}', 'removeMember')->middleware('isAdmin');
     });
