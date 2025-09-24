@@ -1,14 +1,29 @@
 <?php
 
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::prefix('user')
+    ->controller(UserController::class)
+    ->group(function () {
+        Route::get('/', 'index')->middleware('isAdmin');
+        Route::delete('/{user}', 'destroy')->middleware('isAdmin');
+    });
+// TODO AUTH
+//->middleware('auth:sanctum')
+
+Route::prefix('message')
+    ->controller(MessageController::class)
+    ->group(function () {
+        Route::get('/', 'index')->middleware('isAdmin');
+        Route::delete('/{message}', 'destroy')->middleware('isAdmin');
+    });
+// TODO AUTH
+//->middleware('auth:sanctum')
 
 // route ressemble à : localhost/api/salons
 Route::prefix('salons')
