@@ -10,8 +10,13 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
-        Route::get('/', 'index')->middleware('isAdmin');
+        Route::get('/', 'index');
         Route::delete('/{user}', 'destroy')->middleware('isAdmin');
+        Route::get('/{user}', 'show');
+        //TODO METTRE UN MIDDLEWARE ICI
+        Route::put('/{user}', 'update');
+        Route::post('/', 'store');
+        Route::put('/{user}', 'update');
     });
 // TODO AUTH
 //->middleware('auth:sanctum')

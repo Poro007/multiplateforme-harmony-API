@@ -8,7 +8,7 @@ use App\Http\Resources\SalonResource;
 use App\Models\Salon;
 use App\Models\salon_members;
 use Illuminate\Http\Request;
-
+use App\Models\User;
 class SalonMembersController extends Controller
 {
     /**
@@ -83,6 +83,7 @@ class SalonMembersController extends Controller
     public function members($salonId) : Salon_membersCollection
     {
         $members = salon_members::where('salon_id', $salonId)->get();
+        $members = User::Where('id', $members->first()->user_id)->get();
         return new Salon_membersCollection($members);
     }
 
