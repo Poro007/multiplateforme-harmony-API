@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Resources\Salon_membersCollection;
+use App\Http\Resources\Salon_membersResource;
+use App\Http\Resources\SalonResource;
+use App\Models\Salon;
+use App\Models\salon_members;
+use Illuminate\Http\Request;
+use App\Models\User;
+class SalonMembersController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index() : Salon_membersCollection
+    {
+        $salon_members = salon_members::all();
+        return new Salon_membersCollection($salon_members);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     * n'est pas utilisé dans une API car on n'a pas de vue à afficher
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request) : SalonResource
+    {
+        //TODO: ajouter une validation pour s'assurer que les user et salon existent
+        $salon_members = Salon_members::create([
+            'user_id' => $request->user_id,
+            'salon_id' => $request->salon_id,
+        ]);
+        return new SalonResource($salon_members);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(salon_members $salon_members)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(salon_members $salon_members)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, salon_members $salon_members)
+    {
+        //
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(salon_members $salon_members) : Salon_membersResource
+    {
+        $salon_members->delete();
+        return new Salon_membersResource($salon_members);
+    }
+
+    /**
+     * montre tout les membres d'un salon
+     * @param $salonId
+     * @return Salon_membersCollection
+     */
+    public function members($salonId) : Salon_membersCollection
+    {
+        $members = salon_members::where('salon_id', $salonId)->get();
+        $members = User::Where('id', $members->first()->user_id)->get();
+        return new Salon_membersCollection($members);
+    }
+
+    /**
+     * montre tout les salons ou un user fait partis
+     * @param $userId - id de l'utilisateur
+     * @return Salon_membersCollection
+     */
+    public function salons_user($userId) : Salon_membersCollection
+    {
+        $salons_user = salon_members::where('user_id', $userId)->get();
+        $salons = $salons_user->pluck('salon_id')->all();
+        $salons = Salon::whereIn('id', $salons)->get();
+        return new Salon_membersCollection($salons);
+    }
+}

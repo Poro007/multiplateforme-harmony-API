@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Resources\SalonCollection;
+use App\Http\Resources\SalonResource;
+use App\Models\Salon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redis;
+
+
+class SalonController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index() : SalonCollection
+    {
+        $salons = Salon::all();
+        return new SalonCollection($salons);
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request) : SalonResource
+    {
+        // TODO validation
+        $salon = Salon::create([
+            'name' => $request->name
+        ]);
+        return new SalonResource($salon);
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Salon $salon) : SalonResource
+    {
+        return new SalonResource($salon);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(Salon $salon)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, Salon $salon) : SalonResource
+    {
+        $salon->update([
+            'name' => $request->name
+        ]);
+
+        return new SalonResource($salon);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Salon $salon) : SalonResource
+    {
+        $salon->delete();
+        return new SalonResource($salon);
+    }
+
+    /**
+     * test avec redis
+     */
+    public function testRedis()
+    {
+
+        $salon = Salon::first();
+        if (!$salon) {
+            return response()->json(['error' => 'Aucun salon trouvé'], 404);
+        }
+
+
+
+        // Stocker le salon dans Redis
+        Redis::set('salon:test', $salon->toJson());
+
+        // Lire le salon depuis Redis
+        $cachedSalon = json_decode(Redis::get('salon:test'), true);
+
+        return response()->json(['cached_salon' => $cachedSalon]);
+    }
+}
