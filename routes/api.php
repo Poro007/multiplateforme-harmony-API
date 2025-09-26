@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\MessageEnvoye;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
@@ -79,3 +80,7 @@ Route::prefix('salons_members')
     //je le garde en commentaire jusqua ce que l'auth soit en place
     //TODO AUTH
     //->middleware('auth:sanctum')
+
+Route::post('/test-websocket', function (Request $request) {
+    event(new MessageEnvoye($request->input('content', 'Hello from Postman!')));
+});

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\MessageEnvoye;
 use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageResource;
 use App\Http\Resources\SalonResource;
@@ -37,7 +38,10 @@ class MessageController extends Controller
             'user_id' => $request->user_id,
             'content' => $request->contenu
         ]);
-        return new SalonResource($messages);
+
+        event(new MessageEnvoye($messages->contenu, $messages->salon_id));
+
+        return response()->json(['status' => 'sent']);
     }
 
     /**
@@ -76,4 +80,5 @@ class MessageController extends Controller
         $message->delete();
         return new MessageResource($message);
     }
+
 }
