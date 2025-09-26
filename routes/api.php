@@ -7,9 +7,23 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::prefix('user')
+    ->controller(UserController::class)
+    ->group(function () {
+        Route::get('/', 'index')->middleware('isAdmin');
+        Route::delete('/{user}', 'destroy')->middleware('isAdmin');
+    });
+// TODO AUTH
+//->middleware('auth:sanctum')
+
+Route::prefix('message')
+    ->controller(MessageController::class)
+    ->group(function () {
+        Route::get('/', 'index')->middleware('isAdmin');
+        Route::delete('/{message}', 'destroy')->middleware('isAdmin');
+    });
+// TODO AUTH
+//->middleware('auth:sanctum')
 
 
 // Messages
@@ -53,7 +67,7 @@ Route::prefix('salons_members')
         //get les id de tous les salons ou un certain user fait partis
         Route::get('/{user}/salons', 'salons_user');
         // permet de rajouter un membre a un salon
-        Route::post('/{salon}/members', 'addMember');
+        Route::post('salons/members', 'store');
         // permet de retirer un membre d'un salon
         Route::delete('/{salon}/members/{user}', 'removeMember')->middleware('isAdmin');
     });

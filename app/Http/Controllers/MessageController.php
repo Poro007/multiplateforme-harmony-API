@@ -13,12 +13,11 @@ class MessageController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(): MessageCollection
+    public function index() : MessageCollection
     {
         $messages = Message::all();
         return new MessageCollection($messages);
     }
-
     /**
      * Show the form for creating a new resource.
      */
@@ -72,7 +71,7 @@ class MessageController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Message $message): MessageResource
+    public function destroy(Message $message) : MessageResource
     {
         $message->delete();
         return new MessageResource($message);

@@ -86,10 +86,16 @@ class SalonMembersController extends Controller
         return new Salon_membersCollection($members);
     }
 
-    public function salons_user($userId)
+    /**
+     * montre tout les salons ou un user fait partis
+     * @param $userId - id de l'utilisateur
+     * @return Salon_membersCollection
+     */
+    public function salons_user($userId) : Salon_membersCollection
     {
         $salons_user = salon_members::where('user_id', $userId)->get();
-        return new Salon_membersCollection($salons_user);
+        $salons = $salons_user->pluck('salon_id')->all();
+        $salons = Salon::whereIn('id', $salons)->get();
+        return new Salon_membersCollection($salons);
     }
-
 }
