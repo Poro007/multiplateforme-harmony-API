@@ -25,6 +25,22 @@ Route::prefix('message')
 // TODO AUTH
 //->middleware('auth:sanctum')
 
+
+// Messages
+Route::prefix('messages')
+    ->controller(MessageController::class)
+    ->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::get('/{message}', 'show');
+        Route::put('/{message}', 'update');
+
+        Route::delete('/{message}', 'destroy')->middleware('isAdmin');
+    });
+//je le garde en commentaire jusqua ce que l'auth soit en place
+//TODO AUTH
+//->middleware('auth:sanctum')
+
 // route ressemble à : localhost/api/salons
 Route::prefix('salons')
     ->controller(SalonController::class)
