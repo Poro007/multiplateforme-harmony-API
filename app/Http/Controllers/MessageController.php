@@ -34,12 +34,14 @@ class MessageController extends Controller
     {
         // TODO validation
         $messages = Message::create([
-            'salon_id' => $request->salon_id,
+            'dm_id' => $request->dm_id,
             'user_id' => $request->user_id,
-            'content' => $request->contenu
+            'contenu' => $request->contenu,
+            'date' => now()
         ]);
 
-        event(new MessageEnvoye($messages->contenu, $messages->salon_id));
+        event(new MessageEnvoye($messages->contenu, $messages->dm_id));
+
 
         return response()->json(['status' => 'sent']);
     }

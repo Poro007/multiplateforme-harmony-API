@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             SalonSeeder::class,
             Salon_membersSeeder::class,
             MessageSeeder::class,
+            DmSeeder::class,
         ]);
     }
 }
