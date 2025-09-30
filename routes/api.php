@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\HelloWorldEvent;
 use App\Events\MessageEnvoye;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
@@ -83,4 +84,17 @@ Route::prefix('salons_members')
 
 Route::post('/test-websocket', function (Request $request) {
     event(new MessageEnvoye($request->input('content', 'Hello from Postman!')));
+});
+
+
+Route::post('/subscribe', function (Request $request) {
+    // This could return an auth token or confirmation for channel subscription
+    // For demo, return a success response
+    return response()->json(['subscribed' => true, 'channel' => 'hello-world']);
+});
+
+
+Route::post('/send-hello', function () {
+    broadcast(new HelloWorldEvent('Hello World'))->toOthers();
+    return response()->json(['sent' => true]);
 });
