@@ -1,5 +1,6 @@
 <?php
 
+use App\Events\MessageEnvoye;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
@@ -28,6 +29,22 @@ Route::prefix('message')
         Route::delete('/{message}', 'destroy')->middleware('isAdmin');
     });
 // TODO AUTH
+//->middleware('auth:sanctum')
+
+
+// Messages
+Route::prefix('messages')
+    ->controller(MessageController::class)
+    ->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::get('/{message}', 'show');
+        Route::put('/{message}', 'update');
+
+        Route::delete('/{message}', 'destroy')->middleware('isAdmin');
+    });
+//je le garde en commentaire jusqua ce que l'auth soit en place
+//TODO AUTH
 //->middleware('auth:sanctum')
 
 // route ressemble à : localhost/api/salons
@@ -63,3 +80,7 @@ Route::prefix('salons_members')
     //je le garde en commentaire jusqua ce que l'auth soit en place
     //TODO AUTH
     //->middleware('auth:sanctum')
+
+Route::post('/test-websocket', function (Request $request) {
+    event(new MessageEnvoye($request->input('content', 'Hello from Postman!')));
+});

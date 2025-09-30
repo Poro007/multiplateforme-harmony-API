@@ -83,8 +83,9 @@ class SalonMembersController extends Controller
     public function members($salonId) : Salon_membersCollection
     {
         $members = salon_members::where('salon_id', $salonId)->get();
-        $members = User::Where('id', $members->first()->user_id)->get();
-        return new Salon_membersCollection($members);
+        $userIds = $members->pluck('user_id')->all();
+        $users = User::whereIn('id', $userIds)->get();
+        return new Salon_membersCollection($users);
     }
 
     /**
