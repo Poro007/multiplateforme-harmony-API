@@ -3,7 +3,7 @@
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
-use Illuminate\Http\Request;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -16,16 +16,6 @@ Route::prefix('user')
 // TODO AUTH
 //->middleware('auth:sanctum')
 
-Route::prefix('message')
-    ->controller(MessageController::class)
-    ->group(function () {
-        Route::get('/', 'index')->middleware('isAdmin');
-        Route::delete('/{message}', 'destroy')->middleware('isAdmin');
-    });
-// TODO AUTH
-//->middleware('auth:sanctum')
-
-
 // Messages
 Route::prefix('messages')
     ->controller(MessageController::class)
@@ -34,7 +24,6 @@ Route::prefix('messages')
         Route::post('/', 'store');
         Route::get('/{message}', 'show');
         Route::put('/{message}', 'update');
-
         Route::delete('/{message}', 'destroy')->middleware('isAdmin');
     });
 //je le garde en commentaire jusqua ce que l'auth soit en place
