@@ -91,11 +91,9 @@ Route::prefix('salons_members')
     //TODO AUTH
     //->middleware('auth:sanctum')
 
-Route::post('/test-websocket', function (Request $request) {
-    event(new MessageEnvoye($request->input('content', 'Hello from Postman!')));
-});
 
 
+// essaye de faire fonctionner le broadcast
 Route::post('/subscribe', function (Request $request) {
     // This could return an auth token or confirmation for channel subscription
     // For demo, return a success response
