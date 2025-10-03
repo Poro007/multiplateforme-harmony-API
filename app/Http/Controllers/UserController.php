@@ -23,6 +23,20 @@ class UserController extends Controller
         return new UserResource($user);
     }
 
+    public function store(Request $request) : UserResource
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|unique:users,name',
+            'password' => 'required|string',
+        ]);
+
+        $validated['password'] = Hash::make($validated['password']);
+
+        $user = User::create($validated);
+
+        return new UserResource($user);
+    }
+
     public function update(Request $request, User $user) : UserResource
     {
         $validated = $request->validate([
@@ -89,13 +103,6 @@ class UserController extends Controller
         $user = User::findOrFail($user_id);
         $user->dark_mode = $bool_dark;
         $user->save();
-        return new UserResource($user);
-    }
-
-
-    public function store(Request $request) : UserResource
-    {
-        $user = User::create($request->all());
         return new UserResource($user);
     }
 
