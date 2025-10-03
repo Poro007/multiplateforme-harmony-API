@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\MessageEnvoye;
 use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageResource;
 use App\Http\Resources\SalonResource;
@@ -33,11 +34,16 @@ class MessageController extends Controller
     {
         // TODO validation
         $messages = Message::create([
-            'salon_id' => $request->salon_id,
+            'dm_id' => $request->dm_id,
             'user_id' => $request->user_id,
-            'content' => $request->contenu
+            'contenu' => $request->contenu,
+            'date' => now()
         ]);
-        return new SalonResource($messages);
+
+        event(new MessageEnvoye($messages->contenu, $messages->dm_id));
+
+
+        return response()->json(['status' => 'sent']);
     }
 
     /**
@@ -76,4 +82,5 @@ class MessageController extends Controller
         $message->delete();
         return new MessageResource($message);
     }
+
 }

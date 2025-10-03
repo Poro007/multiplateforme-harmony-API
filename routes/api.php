@@ -1,5 +1,7 @@
 <?php
 
+use App\Events\HelloWorldEvent;
+use App\Events\MessageEnvoye;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
@@ -25,6 +27,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::patch('/{user}', 'update');
             Route::get('/', 'index')->middleware('isAdmin');
             Route::delete('/{user}', 'destroy')->middleware('isAdmin');
+            Route::post('/', 'store');
+            Route::get('/{user}', 'show');
         });
 });
 
@@ -75,3 +79,18 @@ Route::prefix('salons_members')
     //je le garde en commentaire jusqua ce que l'auth soit en place
     //TODO AUTH
     //->middleware('auth:sanctum')
+
+
+
+// essaye de faire fonctionner le broadcast
+Route::post('/subscribe', function (Request $request) {
+    // This could return an auth token or confirmation for channel subscription
+    // For demo, return a success response
+    return response()->json(['subscribed' => true, 'channel' => 'hello-world']);
+});
+
+
+Route::post('/send-hello', function () {
+    broadcast(new HelloWorldEvent('Hello World'))->toOthers();
+    return response()->json(['sent' => true]);
+});
