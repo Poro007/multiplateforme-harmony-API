@@ -10,15 +10,17 @@ class isAdmin
 {
     /**
      * Handle an incoming request.
-     *  permet de vérifier si l'utilisateur est admin
-     * 
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \Closure  $next
+     * @return \Symfony\Component\HttpFoundation\Response
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (auth()->check() && auth()-> user()->is_admin) {
-            return  $next($request);
+        if (!$request->user() || !$request->user()->is_admin) {
+            return response()->json(['message' => 'Accès interdit. Nécessite les droits d\'administration.'], 403);
         }
-        abort(403, 'accés interdit');
+
+        return $next($request);
     }
 }
