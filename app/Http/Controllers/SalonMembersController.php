@@ -100,4 +100,13 @@ class SalonMembersController extends Controller
         $salons = Salon::whereIn('id', $salons)->get();
         return new Salon_membersCollection($salons);
     }
+
+    public function getNotMembers($salonId) : Salon_membersCollection
+    {
+        $members = salon_members::where('salon_id', $salonId)->get();
+        $memberIds = $members->pluck('user_id')->all();
+        $notMembers = User::whereNotIn('id', $memberIds)->get();
+        return new Salon_membersCollection($notMembers);
+    }
+
 }

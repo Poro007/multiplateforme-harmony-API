@@ -63,6 +63,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('salons/members', 'store');
             // permet de retirer un membre d'un salon
             Route::delete('/{salon}/members/{user}', 'removeMember')->middleware(isAdmin::class);
+            // get les users qui ne sont pas membres d'un salon
+            Route::get('/{salon}/notmembers', 'getNotMembers');
         });
 });
 
