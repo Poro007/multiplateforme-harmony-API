@@ -1,86 +1,70 @@
+version: '3.8'
+
 services:
-    laravel.test:
+    app:
+        image: laravel-app
         build:
-            context: './vendor/laravel/sail/runtimes/8.4'
+            context: .
             dockerfile: Dockerfile
-            args:
-                WWWGROUP: '${WWWGROUP}'
-        image: 'sail-8.4/app'
-        extra_hosts:
-            - 'host.docker.internal:host-gateway'
+        container_name: laravel-app
         ports:
-            - '${APP_PORT:-80}:80'
-            - '${VITE_PORT:-5173}:${VITE_PORT:-5173}'
-        environment:
-            WWWUSER: '${WWWUSER}'
-            LARAVEL_SAIL: 1
-            XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
-            XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
-            IGNITION_LOCAL_SITES_PATH: '${PWD}'
+            - "8000:8000"    # Laravel dev server
         volumes:
-            - '.:/var/www/html'
-        networks:
-            - sail
+            - .:/var/www
+        environment:
+            APP_ENV: local
+            DB_HOST: mysql
+            DB_PORT: 3306
+            DB_DATABASE: laravel
+            DB_USERNAME: sail
+            DB_PASSWORD: password
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
+            BROADCAST_DRIVER: redis
+            CACHE_DRIVER: redis
+            SESSION_DRIVER: redis
         depends_on:
             - mysql
-            - mailpit
+            - redis
+
     mysql:
-        image: 'mysql/mysql-server:8.0'
+        image: mysql:8.0
+        container_name: laravel-mysql
         ports:
-            - '${FORWARD_DB_PORT:-3306}:3306'
+            - "3306:3306"
         environment:
-            MYSQL_ROOT_PASSWORD: '${DB_PASSWORD}'
-            MYSQL_ROOT_HOST: '%'
-            MYSQL_DATABASE: '${DB_DATABASE}'
-            MYSQL_USER: '${DB_USERNAME}'
-            MYSQL_PASSWORD: '${DB_PASSWORD}'
-            MYSQL_ALLOW_EMPTY_PASSWORD: 1
-            MYSQL_EXTRA_OPTIONS: ''
+            MYSQL_ROOT_PASSWORD: password
+            MYSQL_DATABASE: laravel
+            MYSQL_USER: sail
+            MYSQL_PASSWORD: password
         volumes:
-            - 'sail-mysql:/var/lib/mysql'
-            - './vendor/laravel/sail/database/mysql/create-testing-database.sh:/docker-entrypoint-initdb.d/10-create-testing-database.sh'
-        networks:
-            - sail
-        healthcheck:
-            test: ["CMD", "mysqladmin", "ping", "-p${DB_PASSWORD}"]
-            retries: 3
-            timeout: 5s
-    mailpit:
-        image: 'axllent/mailpit:latest'
-        ports:
-            - '${FORWARD_MAILPIT_PORT:-1025}:1025'
-            - '${FORWARD_MAILPIT_DASHBOARD_PORT:-8025}:8025'
-        networks:
-            - sail
+            - mysql-data:/var/lib/mysql
+
     redis:
-        image: 'redis:alpine'
+        image: redis:alpine
+        container_name: laravel-redis
         ports:
-            - '${FORWARD_REDIS_PORT:-6379}:6379'
+            - "6379:6379"
         volumes:
-            - './data/redis:/data'
-        networks:
-            - sail
-        command: ['redis-server', '--appendonly', 'yes']
+            - redis-data:/data
+
     reverb:
         build:
             context: .
+            dockerfile: Dockerfile-reverb
         container_name: laravel-reverb
-        command: php artisan reverb:start
         ports:
-            - "8080:8080"
-        volumes:
-            - ./:/var/www
+            - "8080:8080"   # WebSocket Reverb
         depends_on:
+            - app
             - redis
         environment:
-
-            BROADCAST_DRIVER: redis
             REDIS_HOST: redis
             REDIS_PORT: 6379
-
 networks:
     sail:
         driver: bridge
+
 volumes:
-    sail-mysql:
-        driver: local
+    mysql-data:
+    redis-data:

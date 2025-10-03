@@ -1,0 +1,22 @@
+FROM php:8.2-cli
+
+WORKDIR /var/www
+
+# Extensions PHP
+RUN apt-get update && apt-get install -y \
+    libxml2-dev \
+    default-mysql-client \
+    unzip \
+    git \
+    && docker-php-ext-install pdo pdo_mysql dom
+
+# Composer
+COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
+
+# Copier projet
+COPY . /var/www
+
+# Installer dépendances
+RUN composer install
+
+CMD ["php", "artisan", "reverb:start"]
