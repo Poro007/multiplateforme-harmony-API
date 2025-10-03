@@ -69,4 +69,35 @@ class UserController extends Controller
             'message' => 'Déconnexion réussie. Jeton révoqué.'
         ]);
     }
+
+
+    public function show(User $user) : UserResource
+    {
+        return new UserResource($user);
+    }
+
+    public function setLanguage(int $user_id, string $lang) : UserResource
+    {
+        $user = User::findOrFail($user_id);
+        $user->language = $lang;
+        $user->save();
+        return new UserResource($user);
+    }
+
+    public function setDarkMode(int $user_id, bool $bool_dark) : UserResource
+    {
+        $user = User::findOrFail($user_id);
+        $user->dark_mode = $bool_dark;
+        $user->save();
+        return new UserResource($user);
+    }
+
+
+    public function store(Request $request) : UserResource
+    {
+        $user = User::create($request->all());
+        return new UserResource($user);
+    }
+
 }
+
