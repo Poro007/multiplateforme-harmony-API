@@ -20,7 +20,7 @@ services:
             DB_PASSWORD: password
             REDIS_HOST: redis
             REDIS_PORT: 6379
-            BROADCAST_DRIVER: redis
+            BROADCAST_DRIVER: reverb
             CACHE_DRIVER: redis
             SESSION_DRIVER: redis
         depends_on:
@@ -54,17 +54,14 @@ services:
             dockerfile: Dockerfile-reverb
         container_name: laravel-reverb
         ports:
-            - "8080:8080"   # WebSocket Reverb
+            - "8080:8080"
         depends_on:
             - app
             - redis
         environment:
             REDIS_HOST: redis
             REDIS_PORT: 6379
-networks:
-    sail:
-        driver: bridge
-
+        command: [ "php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080" ]
 volumes:
     mysql-data:
     redis-data:
