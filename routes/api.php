@@ -4,17 +4,29 @@ use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
 use App\Http\Controllers\UserController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
 Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
-        Route::get('/', 'index')->middleware('isAdmin');
-        Route::delete('/{user}', 'destroy')->middleware('isAdmin');
+        // Route de connexion/génération de jeton
+        Route::post('/token', 'token');
     });
-// TODO AUTH
-//->middleware('auth:sanctum')
+
+Route::middleware('auth:sanctum')->group(function () {
+    // Route de déconnexion
+    Route::post('/logout', [UserController::class, 'logout']);
+
+    Route::prefix('user')
+        ->controller(UserController::class)
+        ->group(function () {
+            Route::patch('/{user}', 'update');
+            Route::get('/', 'index')->middleware('isAdmin');
+            Route::delete('/{user}', 'destroy')->middleware('isAdmin');
+        });
+});
 
 // Messages
 Route::prefix('messages')

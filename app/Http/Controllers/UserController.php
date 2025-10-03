@@ -6,6 +6,8 @@ use App\Http\Resources\UserCollection;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use function Laravel\Prompts\password;
 
 class UserController extends Controller
 {
@@ -19,5 +21,52 @@ class UserController extends Controller
     {
         $user->delete();
         return new UserResource($user);
+    }
+
+    public function update(Request $request, User $user) : UserResource
+    {
+        $validated = $request->validate([
+            'language' => 'string|in:fr,en',
+            'light_mode' => 'boolean',
+        ]);
+
+        $user->update($validated);
+
+        return new UserResource($user);
+    }
+
+    public function token(Request $request) {
+
+        $request->validate([
+            'name' => 'required|string',
+            'password' => 'required|string',
+        ]);
+
+        $user = User::where('name', $request->name)->first();
+
+        if (! $user || ! Hash::check($request->password, $user->password)) {
+            return response()->json([
+                'message' => 'Identifiants invalides.',
+            ], 401); // 401 Unauthorized
+        }
+
+        $abilities = $user->is_admin ? ['admin'] : ['user'];
+        $token = $user->createToken('token-name', $abilities)->plainTextToken;
+
+        // Retourner le jeton au client
+        return response()->json([
+            'token' => $token,
+            'user' => $user,
+        ]);
+    }
+
+    public function logout(Request $request)
+    {
+        // Supprime le jeton d'accès
+        $request->user()->currentAccessToken()->delete();
+
+        return response()->json([
+            'message' => 'Déconnexion réussie. Jeton révoqué.'
+        ]);
     }
 }
