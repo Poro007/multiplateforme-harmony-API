@@ -1,0 +1,37 @@
+# Dockerfile-reverb
+FROM php:8.2-cli
+
+WORKDIR /var/www
+
+# 1) Paquets système
+RUN apt-get update && apt-get install -y \
+    libxml2-dev \
+    default-mysql-client \
+    unzip \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# 2) Extensions PHP nécessaires
+# - pdo_mysql : DB
+# - sockets : WebSocket server
+# - pcntl : gestion des signaux (SIGINT/SIGTERM)
+# - redis (PECL) : client Redis performant pour queues/cache/broadcast
+RUN docker-php-ext-install pdo pdo_mysql dom sockets pcntl \
+    && pecl install redis \
+    && docker-php-ext-enable redis
+
+# 3) Composer
+COPY --from=composer:2.7 /usr/bin/composer /usr/bin/composer
+
+# 4) Code applicatif
+COPY . /var/www
+
+# 5) Dépendances PHP (prod/dev, ajuste si besoin)
+RUN composer install --no-interaction --prefer-dist
+
+# 6) Exposer le port WS
+EXPOSE 8080
+
+# 7) Lancer Reverb en écoutant sur toutes les interfaces (0.0.0.0)
+#    Le host/port peuvent aussi venir des variables d'env (REVERB_HOST/PORT)
+CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]

@@ -8,7 +8,7 @@ use App\Http\Resources\SalonResource;
 use App\Models\Salon;
 use App\Models\salon_members;
 use Illuminate\Http\Request;
-
+use App\Models\User;
 class SalonMembersController extends Controller
 {
     /**
@@ -83,7 +83,9 @@ class SalonMembersController extends Controller
     public function members($salonId) : Salon_membersCollection
     {
         $members = salon_members::where('salon_id', $salonId)->get();
-        return new Salon_membersCollection($members);
+        $userIds = $members->pluck('user_id')->all();
+        $users = User::whereIn('id', $userIds)->get();
+        return new Salon_membersCollection($users);
     }
 
     /**
@@ -98,4 +100,13 @@ class SalonMembersController extends Controller
         $salons = Salon::whereIn('id', $salons)->get();
         return new Salon_membersCollection($salons);
     }
+
+    public function getNotMembers($salonId) : Salon_membersCollection
+    {
+        $members = salon_members::where('salon_id', $salonId)->get();
+        $memberIds = $members->pluck('user_id')->all();
+        $notMembers = User::whereNotIn('id', $memberIds)->get();
+        return new Salon_membersCollection($notMembers);
+    }
+
 }
