@@ -24,7 +24,7 @@ class MessageEnvoye implements ShouldBroadcastNow
             return new Channel('blackhole');
         }
 
-        return new Channel("salon.$this->dm_id");
+        return new Channel("dm.$this->dm_id");
     }
 
     public function broadcastAs(): string
