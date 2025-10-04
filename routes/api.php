@@ -18,7 +18,7 @@ Route::prefix('user')
     });
 
 Route::middleware('auth:sanctum')->group(function () {
-    // Route de déconnexion
+// Route de déconnexion
     Route::post('/logout', [UserController::class, 'logout']);
 
     Route::prefix('user')
@@ -28,6 +28,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/', 'index')->middleware(isAdmin::class);
             Route::delete('/{user}', 'destroy')->middleware(isAdmin::class);
             Route::get('/{user}', 'show');
+            Route::put('/{user}/setDarkMode', 'setDarkMode');
+            Route::put('/{user}/setLanguage', 'setLanguage');
         });
 
     Route::prefix('messages')
@@ -66,6 +68,7 @@ Route::middleware('auth:sanctum')->group(function () {
             // get les users qui ne sont pas membres d'un salon
             Route::get('/{salon}/notmembers', 'getNotMembers');
         });
+
 });
 
 // essaye de faire fonctionner le broadcast
