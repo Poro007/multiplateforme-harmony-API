@@ -25,14 +25,11 @@ class DmController extends Controller
      */
     public function store(Request $request): DmResource
     {
-        $data = $request->validate([
-            'user_id1' => ['required','integer','exists:users,id'],
-            'user_id2' => ['required','integer','different:user_id1','exists:users,id'],
+        $dm = DM::create([
+            'user_id1' => $request->user_id1,
+            'user_id2' => $request->user_id2,
         ]);
 
-        $dm = Dm::firstOrCreate(['user1_id' => $lo, 'user2_id' => $hi]);
-
-        // renvoie la ressource simple
-        return new DmResource($dm->loadCount('messages'));
+        return new DmResource($dm);
     }
 }

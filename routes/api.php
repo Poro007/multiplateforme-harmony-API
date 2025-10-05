@@ -1,6 +1,7 @@
 <?php
 
 use App\Events\HelloWorldEvent;
+use App\Http\Controllers\DmController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;

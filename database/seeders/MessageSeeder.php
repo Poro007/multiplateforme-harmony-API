@@ -16,7 +16,7 @@ class MessageSeeder extends Seeder
             ['salon_id' => null,
                 'user_id' => 1,
                 'dm_id' => 1,
-                'contenu' => "Hello, this is a test message.",
+                'contenu' => "Bonjour, ceci est un test.",
                 'date' => now()],
                 ]);
     }

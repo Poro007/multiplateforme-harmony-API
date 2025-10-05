@@ -12,22 +12,19 @@ class MessageEnvoye implements ShouldBroadcastNow
 {
     use Dispatchable, SerializesModels;
 
-    public function __construct(
-        public array $message,
-        public int $dm_id
-    ) {}
+    public array $message;
+    public int $dm_id;
 
-    public function broadcastOn(): array
+    public function __construct(array $message, int $dm_id)
     {
-        $channels = [ new Channel("dm.{$this->dm_id}") ];
+        $this->message = $message;
+        $this->dm_id   = $dm_id;
+    }
 
-        if ($dm = Dm::find($this->dm_id)) {
-            $lo = min($dm->user1_id, $dm->user2_id);
-            $hi = max($dm->user1_id, $dm->user2_id);
-            $channels[] = new Channel("dm.pair.$lo.$hi");
-        }
+    public function broadcastOn(): Channel
+    {
 
-        return $channels;
+        return new Channel("dm.{$this->dm_id}");
     }
 
     public function broadcastAs(): string
