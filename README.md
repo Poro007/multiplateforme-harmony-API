@@ -1,61 +1,98 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Harmony API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## OBJECTIF
 
-## About Laravel
+Cette API alimente l’application de chat Harmony, avec des endpoints pour la gestion des 
+utilisateurs, des messages et des fonctionnalités temps réel et d'avoir de la persistance de données sanns utilisé des
+sessisons.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## STACK TECHNIQUE
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.2+
+- Laravel 12
+- MySQL
+- Redis
+- Laravel Reverb (broadcast)
+- Laravel Sanctum (authentification)
+- Docker (pour le développement local)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## PRÉREQUIS
 
-## Learning Laravel
+- Docker & Docker Compose
+- Composer
+- Git
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## INSTALLATION
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+1. Cloner le dépôt : https://github.com/Poro007/multiplateforme-harmony-API.git
+2. Ouvrir le projet dasn un IDE (ex: VSCode, PHPStorm, ECT)
+3. faire un `npm install`
+4. Copier le fichier d’environnement et le configurer(.env). (prendre celui dans le env.exemple)
+5. Installer les dépendances dans wsl : composer install
+6. partir docker.
+7. démarrer les conteneurs Docker dans wsl : sail up -d ou ./vendor/bin/sail up -d
+8. Lancer les migrations et les seeders dans wsl : docker compose exec app php artisan migrate:fresh --seed
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-## Laravel Sponsors
+## UTILISATION
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- L’API est disponible sur `http://localhost:8000/api`.
+- L’authentification se fait via Laravel Sanctum.
+- Endpoints principaux :
+    - `GET /api/salons` — Liste des salons
+    - `PATCH /api/user` — Modifier les préférences utilisateur (langue, mode sombre)
+    -  'GET' /api/salons_members/{salons}/notmembers' — Récupérer les utilisateurs non membres d’un salon
+    -  'POST' /api/salons_members/salons/members' — Ajouter un utilisateur à un salon
+    -  'DELETE' /api/salons_members/salons/members' — Retirer un utilisateur d’un salon
 
-### Premium Partners
+## TESTS
+ - les test sont fait avec postman surtout, par la suite ils sont fait directement avec le client
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## LIMITATIONS & AMÉLIORATIONS FUTURES
 
-## Contributing
+- Certains endpoints sont lents: optimisation prévue.
+- La gestion des salons est en cours de développement.
+- La partis des messages de salons en live service sera fait plus tard.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## UML
++---------------------------+        HTTP Requests         +------------------------------+
+|      FrontEnd App         | <------------------------->  |       BackEnd API            |
+| (projet-multiplateforme-  |                             | (multiplateforme-harmony-API)|
+|        harmony)           |                             |                              |
++---------------------------+                             +------------------------------+
+|                                                           |
+|                                                           |
+v                                                           v
+[User Interface] <----- User Actions -----> [Controllers/API Routes] -----> [Database]
+|                                                           |
+v                                                           v
+[Service/API Client] <------- Data -------> [Models/Business Logic] <------> [Database]
 
-## Code of Conduct
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## pour les messages 
 
-## Security Vulnerabilities
++-----------------------------+          WebSocket           +------------------------------+
+|      FrontEnd App           | <------------------------->  |       BackEnd API            |
+| (multi plateforme harmony)  |                              | (Api harmony)                |
++-----------------------------+                             +------------------------------+
+|                                                            |
+|                                                            |
+|--[HTTP REST]------------------->|                          |
+|--[WebSocket: SendMessage]------>|--[Push to Redis]-------->|
+|                                |                          |
+|<--[WebSocket: NewMessage]------|<--[Subscribe Redis]-------|
+|                                |                          |
+v                                v                          v
+[User Interface]              [Controllers/API Routes]       [Database]
+|                                |                          |
+v                                v                          v
+[WebSocket Client] <----> [Reverb WebSocket Server] <----> [Redis] <----> [Database]
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## AUTEURS
+
+- Eddi Rousseau
+- Alex Heroux
+- Maxime Nobert
+- Tommy Desjardins

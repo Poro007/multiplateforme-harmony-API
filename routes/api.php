@@ -47,7 +47,6 @@ Route::middleware('auth:sanctum')->group(function () {
         ->group(function () {
             Route::get('/', 'index');
             Route::post('/', 'store');
-            Route::get('/r', 'testRedis');
             Route::get('/{salon}', 'show');
             Route::put('/{salon}', 'update');
             Route::delete('/{salon}', 'destroy')->middleware(isAdmin::class);
