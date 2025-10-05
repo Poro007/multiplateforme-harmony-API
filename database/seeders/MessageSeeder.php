@@ -13,9 +13,9 @@ class MessageSeeder extends Seeder
     public function run(): void
     {
         DB::table('messages')->insert([
-            ['salon_id' => 1,
+            ['salon_id' => null,
                 'user_id' => 1,
-                'dm_id' => null,
+                'dm_id' => 1,
                 'contenu' => "Hello, this is a test message.",
                 'date' => now()],
                 ]);

@@ -17,14 +17,32 @@ class MessageController extends Controller
 
     public function store(Request $request)
     {
-        $msg = Message::create([
-            'dm_id'   => (int) $request->dm_id,
-            'user_id' => (int) $request->user_id,
-            'contenu' => (string) $request->contenu,
-            'date'    => now(),
-        ]);
+        $data = $request->validate([
+                'dm_id'      => ['nullable','integer','exists:dms,id'],
+                'user_id'    => ['required','integer','exists:users,id'],   // expéditeur
+                'to_user_id' => ['required','integer','exists:users,id'],   // destinataire
+                'contenu'    => ['required','string','max:1000'],
+            ]);
 
-        event(new MessageEnvoye($msg->toArray(), $msg->dm_id));
+            // 2) DM auto si dm_id manquant
+            $dmId = $data['dm_id'] ?? null;
+            if (!$dmId) {
+                $lo = min($data['user_id'], $data['to_user_id']);
+                $hi = max($data['user_id'], $data['to_user_id']);
+                $dm   = Dm::firstOrCreate(['user1_id' => $lo, 'user2_id' => $hi]);
+                $dmId = $dm->id;
+            }
+
+            // 3) création message
+            $msg = Message::create([
+                'dm_id'   => $dmId,
+                'salon_id'=> null,
+                'user_id' => $data['user_id'],
+                'contenu' => $data['contenu'],
+                'date'    => now(),
+            ]);
+
+        event(new MessageEnvoye($msg->toArray(), $dmId));
 
         return new MessageResource($msg);
     }
