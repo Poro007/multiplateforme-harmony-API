@@ -1,65 +1,85 @@
 <?php
 
+use App\Events\HelloWorldEvent;
+use App\Http\Controllers\DmController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
+use App\Http\Controllers\UserController;
+use App\Http\Middleware\isAdmin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-
 
 Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
-        Route::get('/', 'index');
-        Route::delete('/{user}', 'destroy')->middleware('isAdmin');
-        Route::get('/{user}', 'show');
-        //TODO METTRE UN MIDDLEWARE ICI
-        Route::put('/{user}', 'update');
+        // Route de connexion/génération de jeton
+        Route::post('/token', 'token');
         Route::post('/', 'store');
-        Route::put('/{user}', 'update');
     });
-// TODO AUTH
-//->middleware('auth:sanctum')
 
-Route::prefix('message')
+Route::prefix('messages')
     ->controller(MessageController::class)
     ->group(function () {
-        Route::get('/', 'index')->middleware('isAdmin');
-        Route::delete('/{message}', 'destroy')->middleware('isAdmin');
-    });
-// TODO AUTH
-//->middleware('auth:sanctum')
-
-// route ressemble à : localhost/api/salons
-Route::prefix('salons')
-    ->controller(SalonController::class)
-    ->group(function () {
-        Route::get('/', 'index');
+        Route::get('/', 'index'); // ->middleware(isAdmin::class);
         Route::post('/', 'store');
-        Route::get('/r', 'testRedis');
-        Route::get('/{salon}', 'show');
-        Route::put('/{salon}', 'update');
-
-        Route::delete('/{salon}', 'destroy')->middleware('isAdmin');
-    })
-    //je le garde en commentaire jusqua ce que l'auth soit en place
-    //TODO AUTH
-    //->middleware('auth:sanctum')
-;
-
-Route::prefix('salons_members')
-    ->controller(SalonMembersController::class)
-    ->group(function () {
-        Route::get('/', 'index');
-        //get les id de toutes les user qui font partis d'un salon
-        Route::get('/{salon}/members', 'members');
-        //get les id de tous les salons ou un certain user fait partis
-        Route::get('/{user}/salons', 'salons_user');
-        // permet de rajouter un membre a un salon
-        Route::post('salons/members', 'store');
-        // permet de retirer un membre d'un salon
-        Route::delete('/{salon}/members/{user}', 'removeMember')->middleware('isAdmin');
+        Route::get('/{message}', 'show');
+        Route::put('/{message}', 'update');
+        Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
     });
-    //je le garde en commentaire jusqua ce que l'auth soit en place
-    //TODO AUTH
-    //->middleware('auth:sanctum')
+
+
+Route::middleware('auth:sanctum')->group(function () {
+// Route de déconnexion
+    Route::post('/logout', [UserController::class, 'logout']);
+
+    Route::prefix('user')
+        ->controller(UserController::class)
+        ->group(function () {
+            Route::patch('/{user}', 'update');
+            Route::get('/', 'index')->middleware(isAdmin::class);
+            Route::delete('/{user}', 'destroy')->middleware(isAdmin::class);
+            Route::get('/{user}', 'show');
+            Route::put('/{user}/setDarkMode', 'setDarkMode');
+            Route::put('/{user}/setLanguage', 'setLanguage');
+        });
+
+    Route::prefix('salons')
+        ->controller(SalonController::class)
+        ->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'store');
+            Route::get('/{salon}', 'show');
+            Route::put('/{salon}', 'update');
+            Route::delete('/{salon}', 'destroy')->middleware(isAdmin::class);
+        });
+
+    Route::prefix('salons_members')
+        ->controller(SalonMembersController::class)
+        ->group(function () {
+            Route::get('/', 'index');
+            //get les id de toutes les user qui font partis d'un salon
+            Route::get('/{salon}/members', 'members');
+            //get les id de tous les salons ou un certain user fait partis
+            Route::get('/{user}/salons', 'salons_user');
+            // permet de rajouter un membre a un salon
+            Route::post('salons/members', 'store');
+            // permet de retirer un membre d'un salon
+            Route::delete('/{salon}/members/{user}', 'removeMember')->middleware(isAdmin::class);
+            // get les users qui ne sont pas membres d'un salon
+            Route::get('/{salon}/notmembers', 'getNotMembers');
+        });
+
+});
+
+// essaye de faire fonctionner le broadcast
+Route::post('/subscribe', function (Request $request) {
+    // This could return an auth token or confirmation for channel subscription
+    // For demo, return a success response
+    return response()->json(['subscribed' => true, 'channel' => 'hello-world']);
+});
+
+Route::post('/send-hello', function () {
+    broadcast(new HelloWorldEvent('Hello World'))->toOthers();
+    return response()->json(['sent' => true]);
+});
