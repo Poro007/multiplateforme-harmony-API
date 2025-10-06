@@ -28,14 +28,14 @@ class MessageController extends Controller
 
             // 3) création message
             $msg = Message::create([
-                'dm_id'   => $request->dm_id,
+                'dm_id'   => 1,
                 'salon_id'=> null,
                 'user_id' => $request->user_id,
                 'contenu' => $request->contenu,
                 'date'    => $request->date ?? now(),
             ]);
 
-        event(new MessageEnvoye($msg->toArray(), $msg->dm_id));
+        event(new MessageEnvoye($msg->toArray(), (int)$msg->dm_id));
 
         return new MessageResource($msg);
     }

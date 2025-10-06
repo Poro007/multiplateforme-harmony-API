@@ -28,13 +28,6 @@ Route::prefix('messages')
         Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
     });
 
-Route::prefix('dms')
-   ->controller(DmController::class)
-   ->group(function () {
-       Route::get('/', 'index');
-       Route::post('/', 'store');
-   });
-
 
 Route::middleware('auth:sanctum')->group(function () {
     // Route de déconnexion
@@ -48,17 +41,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/{user}', 'destroy')->middleware(isAdmin::class);
             Route::get('/{user}', 'show');
         });
-
-/*
-    Route::prefix('messages')
-        ->controller(MessageController::class)
-        ->group(function () {
-            Route::get('/', 'index'); // ->middleware(isAdmin::class);
-            Route::post('/', 'store');
-            Route::get('/{message}', 'show');
-            Route::put('/{message}', 'update');
-            Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
-        }); */
 
     Route::prefix('salons')
         ->controller(SalonController::class)
