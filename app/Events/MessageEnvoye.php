@@ -2,8 +2,7 @@
 
 namespace App\Events;
 
-use App\Models\Salon;
-use Illuminate\Broadcasting\PrivateChannel;
+use App\Models\Dm;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Foundation\Events\Dispatchable;
@@ -13,18 +12,19 @@ class MessageEnvoye implements ShouldBroadcastNow
 {
     use Dispatchable, SerializesModels;
 
-    public function __construct(
-        public array $message,
-        public int $dm_id
-    ) {}
+    public array $message;
+    public int $dm_id;
+
+    public function __construct(array $message, int $dm_id)
+    {
+        $this->message = $message;
+        $this->dm_id   = $dm_id;
+    }
 
     public function broadcastOn(): Channel
     {
-        if (! Salon::query()->whereKey($this->dm_id)->exists()) {
-            return new Channel('blackhole');
-        }
 
-        return new Channel("dm.$this->dm_id");
+        return new Channel("dm.{$this->dm_id}");
     }
 
     public function broadcastAs(): string
@@ -34,6 +34,6 @@ class MessageEnvoye implements ShouldBroadcastNow
 
     public function broadcastWith(): array
     {
-        return ['message' => $this->message];
+        return ['message' => $this->message, 'dm_id' => $this->dm_id];
     }
 }

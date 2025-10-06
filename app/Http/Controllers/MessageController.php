@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Events\MessageEnvoye;
 use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageResource;
+use App\Models\Dm;
 use App\Models\Message;
 use Illuminate\Http\Request;
 
@@ -12,19 +13,29 @@ class MessageController extends Controller
 {
     public function index(): MessageCollection
     {
-        return new MessageCollection(Message::latest('date')->get());
+        $messages = Message::all();
+        return new MessageCollection($messages);
     }
 
-    public function store(Request $request)
+    public function store(Request $request): MessageResource
     {
-        $msg = Message::create([
-            'dm_id'   => (int) $request->dm_id,
-            'user_id' => (int) $request->user_id,
-            'contenu' => (string) $request->contenu,
-            'date'    => now(),
-        ]);
 
-        event(new MessageEnvoye($msg->toArray(), $msg->dm_id));
+        $request->validate([
+                'dm_id'      => ['nullable','integer','exists:dms,id'],
+                'user_id'    => ['required','integer','exists:users,id'],
+                'contenu'    => ['required','string','max:1000'],
+            ]);
+
+            // 3) création message
+            $msg = Message::create([
+                'dm_id'   => 1,
+                'salon_id'=> null,
+                'user_id' => $request->user_id,
+                'contenu' => $request->contenu,
+                'date'    => $request->date ?? now(),
+            ]);
+
+        event(new MessageEnvoye($msg->toArray(), (int)$msg->dm_id));
 
         return new MessageResource($msg);
     }

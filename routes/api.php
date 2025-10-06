@@ -1,6 +1,7 @@
 <?php
 
 use App\Events\HelloWorldEvent;
+use App\Http\Controllers\DmController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
@@ -17,6 +18,17 @@ Route::prefix('user')
         Route::post('/', 'store');
     });
 
+Route::prefix('messages')
+    ->controller(MessageController::class)
+    ->group(function () {
+        Route::get('/', 'index'); // ->middleware(isAdmin::class);
+        Route::post('/', 'store');
+        Route::get('/{message}', 'show');
+        Route::put('/{message}', 'update');
+        Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
+    });
+
+
 Route::middleware('auth:sanctum')->group(function () {
 // Route de déconnexion
     Route::post('/logout', [UserController::class, 'logout']);
@@ -30,16 +42,6 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/{user}', 'show');
             Route::put('/{user}/setDarkMode', 'setDarkMode');
             Route::put('/{user}/setLanguage', 'setLanguage');
-        });
-
-    Route::prefix('messages')
-        ->controller(MessageController::class)
-        ->group(function () {
-            Route::get('/', 'index')->middleware(isAdmin::class);
-            Route::post('/', 'store');
-            Route::get('/{message}', 'show');
-            Route::put('/{message}', 'update');
-            Route::delete('/{message}', 'destroy')->middleware(isAdmin::class);
         });
 
     Route::prefix('salons')

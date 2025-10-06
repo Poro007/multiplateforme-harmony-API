@@ -10,4 +10,14 @@ class Message extends Model
     use HasFactory;
     protected $fillable = ['contenu', 'user_id', 'salon_id', 'date', 'dm_id' ];
 
+    public function dm()
+    {
+        return $this->belongsTo(Dm::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
 }
