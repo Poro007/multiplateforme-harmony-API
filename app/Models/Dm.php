@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Dm extends Model
 {
-   protected $fillable = ['user1_id', 'user2_id'];
+   protected $fillable = ['user_id1', 'user_id2'];
 
    public function messages()
    {

@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\DmCollection;
 use App\Http\Resources\DmResource;
+use App\Http\Resources\UserCollection;
 use App\Models\Dm;
 use App\Models\Message;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class DmController extends Controller
@@ -79,5 +81,24 @@ class DmController extends Controller
     {
         $dms_users = Dm::where('user_id1', $userId)->get();
         return new DmCollection($dms_users);
+    }
+
+    /**
+     * Show all the dms for the specified user.
+     */
+    public function dms_other_user($userId): UserCollection
+    {
+        $dms = Dm::query()
+            ->where('user_id1', $userId)
+            ->orWhere('user_id2', $userId)
+            ->get(['user_id1', 'user_id2']);
+
+        $otherIds = $dms->map(fn($dm) => (int) ($dm->user_id1 == $userId ? $dm->user_id2 : $dm->user_id1))
+            ->unique()
+            ->values();
+
+        $otherUsers = User::whereIn('id', $otherIds)->get();
+
+        return new UserCollection($otherUsers);
     }
 }
