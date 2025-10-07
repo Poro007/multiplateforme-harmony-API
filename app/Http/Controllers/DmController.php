@@ -6,7 +6,6 @@ use App\Http\Resources\DmCollection;
 use App\Http\Resources\DmResource;
 use App\Http\Resources\UserCollection;
 use App\Models\Dm;
-use App\Models\Message;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -42,14 +41,6 @@ class DmController extends Controller
         ]);
 
         return new DmResource($dm);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Salon $salon)
-    {
-        //
     }
 
     /**
