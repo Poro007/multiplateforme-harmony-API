@@ -25,9 +25,21 @@ Route::prefix('messages')
         Route::post('/', 'store');
         Route::get('/{message}', 'show');
         Route::put('/{message}', 'update');
+        Route::get('/{dmId}/message', 'message_dmId');
         Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
     });
 
+Route::prefix('dms')
+    ->controller(DmController::class)
+    ->group(function () {
+        Route::get('/', 'index'); // ->middleware(isAdmin::class);
+        Route::post('/', 'store');
+        Route::get('/{dm}', 'show');
+        Route::put('/{dm}', 'update');
+        Route::get('/user/{userId}', 'dms_user');
+        Route::get('/user/{userId}/other', 'dms_other_user');
+        Route::delete('/{dm}', 'destroy'); //->middleware(isAdmin::class);
+    });
 
 Route::middleware('auth:sanctum')->group(function () {
 // Route de déconnexion
@@ -43,6 +55,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/{user}/setDarkMode', 'setDarkMode');
             Route::put('/{user}/setLanguage', 'setLanguage');
         });
+
+
 
     Route::prefix('salons')
         ->controller(SalonController::class)
