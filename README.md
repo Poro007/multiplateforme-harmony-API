@@ -54,38 +54,12 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 - La partie des messages de salons en live service sera fait plus tard.
 
 ## UML
-+---------------------------+        HTTP Requests         +------------------------------+
-|      FrontEnd App         | <------------------------->  |       BackEnd API            |
-| (projet-multiplateforme-  |                             | (multiplateforme-harmony-API)|
-|        harmony)           |                             |                              |
-+---------------------------+                             +------------------------------+
-|                                                           |
-|                                                           |
-v                                                           v
-[User Interface] <----- User Actions -----> [Controllers/API Routes] -----> [Database]
-|                                                           |
-v                                                           v
-[Service/API Client] <------- Data -------> [Models/Business Logic] <------> [Database]
+![img.png](img.png)
 
 
 ## Pour les messages 
 
-+-----------------------------+          WebSocket           +------------------------------+
-|      FrontEnd App           | <------------------------->  |       BackEnd API            |
-| (multi plateforme harmony)  |                              | (Api harmony)                |
-+-----------------------------+                             +------------------------------+
-|                                                            |
-|                                                            |
-|--[HTTP REST]------------------->|                          |
-|--[WebSocket: SendMessage]------>|--[Push to Redis]-------->|
-|                                |                          |
-|<--[WebSocket: NewMessage]------|<--[Subscribe Redis]-------|
-|                                |                          |
-v                                v                          v
-[User Interface]              [Controllers/API Routes]       [Database]
-|                                |                          |
-v                                v                          v
-[WebSocket Client] <----> [Reverb WebSocket Server] <----> [Redis] <----> [Database]
+![img_1.png](img_1.png)
 
 
 
