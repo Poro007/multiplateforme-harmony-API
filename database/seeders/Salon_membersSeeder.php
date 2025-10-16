@@ -23,7 +23,19 @@ class Salon_membersSeeder extends Seeder
             ['salon_id' => 2,
             'user_id' => 1],
             ['salon_id' => 2,
-            'user_id' => 4]
+            'user_id' => 4],
+            ['salon_id' => 3,
+            'user_id' => 1],
+            ['salon_id' => 3,
+            'user_id' => 2],
+            ['salon_id' => 3,
+            'user_id' => 5],
+            ['salon_id' => 4,
+            'user_id' => 3],
+            ['salon_id' => 4,
+            'user_id' => 1],
+            ['salon_id' => 5,
+            'user_id' => 1]
         ]);
     }
 }

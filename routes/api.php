@@ -64,6 +64,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/', 'index');
             Route::post('/', 'store');
             Route::get('/{salon}', 'show');
+            Route::get('/public', 'getSalonsPublic');
             Route::put('/{salon}', 'update');
             Route::delete('/{salon}', 'destroy')->middleware(isAdmin::class);
         });
@@ -82,6 +83,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/{salon}/members/{user}', 'removeMember')->middleware(isAdmin::class);
             // get les users qui ne sont pas membres d'un salon
             Route::get('/{salon}/notmembers', 'getNotMembers');
+            // get les salons privés dont un certain user fait partis
+            Route::get('/private/{user}', 'getSalonPriveParticipent');
         });
 
 });
