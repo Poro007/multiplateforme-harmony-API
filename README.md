@@ -30,7 +30,8 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 5. Ouvrir un terminal wsl et installer les dépendances avec `composer install`
 6. Démarrer Docker.
 7. Démarrer les conteneurs Docker dans wsl avec `sail up -d` ou `./vendor/bin/sail up -d`
-8. Lancer les migrations et les seeders dans wsl avec `docker compose exec app php artisan migrate:fresh --seed`
+8. faire la commande : `docker compose exec app php artisan migrate`
+8. Lancer les migrations et les seeders dans wsl avec `docker compose exec app php artisan migrate:fresh --seed --force`
 
 
 ## UTILISATION

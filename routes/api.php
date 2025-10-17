@@ -25,9 +25,21 @@ Route::prefix('messages')
         Route::post('/', 'store');
         Route::get('/{message}', 'show');
         Route::put('/{message}', 'update');
+        Route::get('/{dmId}/message', 'message_dmId');
         Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
     });
 
+Route::prefix('dms')
+    ->controller(DmController::class)
+    ->group(function () {
+        Route::get('/', 'index'); // ->middleware(isAdmin::class);
+        Route::post('/', 'store');
+        Route::get('/{dm}', 'show');
+        Route::put('/{dm}', 'update');
+        Route::get('/user/{userId}', 'dms_user');
+        Route::get('/user/{userId}/other', 'dms_other_user');
+        Route::delete('/{dm}', 'destroy'); //->middleware(isAdmin::class);
+    });
 
 Route::middleware('auth:sanctum')->group(function () {
 // Route de déconnexion
@@ -44,6 +56,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::put('/{user}/setLanguage', 'setLanguage');
         });
 
+
+
     Route::prefix('salons')
         ->controller(SalonController::class)
         ->group(function () {
@@ -51,7 +65,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/', 'store');
             Route::get('/{salon}', 'show');
             Route::get('/public', 'getSalonsPublic');
-            Route::put('/{salon}', 'update');
+            Route::patch('/{salon}', 'update');
             Route::delete('/{salon}', 'destroy')->middleware(isAdmin::class);
         });
 
@@ -61,16 +75,16 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/', 'index');
             //get les id de toutes les user qui font partis d'un salon
             Route::get('/{salon}/members', 'members');
-            //get les id de tous les salons ou un certain user fait partis
+            //get les id de tous les salons ou un certain user fait partis prive ou public
             Route::get('/{user}/salons', 'salons_user');
             // permet de rajouter un membre a un salon
             Route::post('salons/members', 'store');
             // permet de retirer un membre d'un salon
-            Route::delete('/{salon}/members/{user}', 'removeMember')->middleware(isAdmin::class);
+            Route::delete('/{salon}/members/{user}', 'removeMember');
             // get les users qui ne sont pas membres d'un salon
             Route::get('/{salon}/notmembers', 'getNotMembers');
-            // get les salons privés dont un certain user fait partis
-            Route::get('/private/{user}', 'getSalonPriveParticipent');
+            // get les salons public dont un certain user fait partis
+            Route::get('/public/notMembers/{user}', 'getSalonsPublicUserNotMember');
         });
 
 });

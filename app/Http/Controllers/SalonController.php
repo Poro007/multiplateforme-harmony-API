@@ -59,14 +59,26 @@ class SalonController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Salon $salon) : SalonResource
+    public function update(Request $request, $salon)
     {
-        $salon->update([
-            'name' => $request->name,
-            'is_private' => $request->is_private
-        ]);
+        try {
+            $validated = $request->validate([
+                'is_private' => 'required|boolean',
+            ]);
 
-        return new SalonResource($salon);
+            $salon = Salon::find($salon);
+
+            if (!$salon) {
+                return response()->json(['error' => 'Salon not found'], 404);
+            }
+
+            $salon->is_private = $validated['is_private'];
+            $salon->save();
+
+            return response()->json(['message' => 'Salon updated successfully', 'salon' => $salon]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     /**

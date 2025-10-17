@@ -10,8 +10,8 @@ class DmResource extends JsonResource
     {
         return [
             'id'        => $this->id,
-            'user1_id'  => $this->user1_id,
-            'user2_id'  => $this->user2_id,
+            'user_id1'  => $this->user_id1,
+            'user_id2'  => $this->user_id2,
         ];
     }
 }
