@@ -14,7 +14,7 @@ Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
         // Route de connexion/génération de jeton
-        Route::post('/token', 'token');
+        Route::post('/token', 'token')->middleware('throttle:login');
         Route::post('/', 'store');
     });
 
@@ -49,6 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
         ->controller(UserController::class)
         ->group(function () {
             Route::patch('/{user}', 'update');
+            Route::post('/refresh', 'refresh');
             Route::get('/', 'index')->middleware(isAdmin::class);
             Route::delete('/{user}', 'destroy')->middleware(isAdmin::class);
             Route::get('/{user}', 'show');

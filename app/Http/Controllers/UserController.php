@@ -106,5 +106,27 @@ class UserController extends Controller
         return new UserResource($user);
     }
 
+    public function refresh(Request $request)
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return response()->json([
+                'message' => 'Utilisateur non authentifié.'
+            ], 401);
+        }
+
+        $request->user()->currentAccessToken()->delete();
+
+        $abilities = $user->is_admin ? ['admin'] : ['user'];
+        $newToken = $user->createToken('token-name', $abilities)->plainTextToken;
+
+        return response()->json([
+            'message' => 'Nouveau jeton généré.',
+            'token' => $newToken,
+            'user' => $user
+        ]);
+    }
+
 }
 
