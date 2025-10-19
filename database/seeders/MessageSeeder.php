@@ -18,6 +18,11 @@ class MessageSeeder extends Seeder
                 'dm_id' => 1,
                 'contenu' => "Bonjour, ceci est un test.",
                 'date' => now()],
+            ['salon_id' => 1,
+                'user_id' => 1,
+                'dm_id' => null,
+                'contenu' => "Comment ca va ??",
+                'date' => now()],
                 ]);
     }
 }
