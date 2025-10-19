@@ -15,6 +15,11 @@ class Message extends Model
         return $this->belongsTo(Dm::class);
     }
 
+    public function salon()
+    {
+        return $this->belongsTo(Salon::class);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

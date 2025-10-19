@@ -26,6 +26,7 @@ Route::prefix('messages')
         Route::get('/{message}', 'show');
         Route::put('/{message}', 'update');
         Route::get('/{dmId}/message', 'message_dmId');
+        Route::get('/{salonId}/salon/message', 'message_salonId');
         Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
     });
 

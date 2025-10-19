@@ -8,8 +8,8 @@ class Dm extends Model
 {
    protected $fillable = ['user_id1', 'user_id2'];
 
-   public function messages()
+   public function users()
    {
-       return $this->hasMany(Message::class);
+       return $this->hasMany(User::class);
    }
 }
