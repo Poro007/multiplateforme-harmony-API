@@ -14,7 +14,7 @@ Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
         // Route de connexion/génération de jeton
-        Route::post('/token', 'token')->middleware('throttle:login');
+        Route::post('/token', 'token');//->middleware('throttle:login');
         Route::post('/', 'store');
     });
 
