@@ -13,10 +13,8 @@ return new class extends Migration
     {
         Schema::create('dms', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id1')
-            ->constrained('users');
-            $table->foreignId('user_id2')
-            ->constrained('users');
+            $table->foreignId('user_id1')->nullable()->constrained('users')->onDelete('set null');
+            $table->foreignId('user_id2')->nullable()->constrained('users')->onDelete('set null');
             $table->timestamps();
         });
     }
