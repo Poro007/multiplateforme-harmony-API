@@ -35,11 +35,27 @@ class DmController extends Controller
      */
     public function store(Request $request): DmResource
     {
-        $dm = DM::create([
-            'user_id1' => $request->user_id1,
-            'user_id2' => $request->user_id2,
+        $data = $request->validate([
+            'user_id1' => ['required','integer','different:user_id2','exists:users,id'],
+            'user_id2' => ['required','integer','exists:users,id'],
         ]);
 
+        $u1 = $data['user_id1'];
+        $u2 = $data['user_id2'];
+
+        $existing = Dm::where(function ($q) use ($u1, $u2) {
+            $q->where('user_id1', $u1)->where('user_id2', $u2);
+        })
+            ->orWhere(function ($q) use ($u1, $u2) {
+                $q->where('user_id1', $u2)->where('user_id2', $u1);
+            })
+            ->first();
+
+        if ($existing) {
+            return new DmResource($existing);
+        }
+
+        $dm = Dm::create(['user_id1' => $u1, 'user_id2' => $u2]);
         return new DmResource($dm);
     }
 

@@ -21,15 +21,14 @@ Route::prefix('user')
 Route::prefix('messages')
     ->controller(MessageController::class)
     ->group(function () {
-        Route::get('/', 'index'); // ->middleware(isAdmin::class);
+        Route::get('/', 'index')->middleware(isAdmin::class);
         Route::post('/', 'store');
         Route::get('/{message}', 'show');
         Route::put('/{message}', 'update');
         Route::get('/{dmId}/message', 'message_dmId');
         Route::get('/{salonId}/salon/message', 'message_salonId');
-        Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
+        Route::delete('/{message}', 'destroy')->middleware(isAdmin::class);
     });
-
 
 Route::middleware('auth:sanctum')->group(function () {
 // Route de déconnexion
@@ -38,13 +37,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('dms')
         ->controller(DmController::class)
         ->group(function () {
-            Route::get('/', 'index'); // ->middleware(isAdmin::class);
+            Route::get('/', 'index')->middleware(isAdmin::class);
             Route::post('/', 'store');
             Route::get('/{dm}', 'show');
             Route::put('/{dm}', 'update');
             Route::get('/user/{userId}', 'dms_user');
             Route::get('/user/{userId}/other', 'dms_other_user');
-            Route::delete('/{dm}', 'destroy');//->middleware(isAdmin::class);
+            Route::delete('/{dm}', 'destroy')->middleware(isAdmin::class);
             Route::get('/entre/{userId1}/{userId2}', 'getDmEntreUsers');
         });
 
