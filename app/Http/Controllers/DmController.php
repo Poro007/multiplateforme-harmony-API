@@ -92,4 +92,21 @@ class DmController extends Controller
 
         return new UserCollection($otherUsers);
     }
+
+
+    public function getDmEntreUsers($userId1, $userId2): DmResource
+    {
+        $dm = Dm::where(function($query) use ($userId1, $userId2) {
+            $query->where('user_id1', $userId1)
+                ->where('user_id2', $userId2);
+        })
+            ->orWhere(function($query) use ($userId1, $userId2) {
+                $query->where('user_id1', $userId2)
+                    ->where('user_id2', $userId1);
+            })
+            ->first();
+
+        return new DmResource($dm);
+    }
+
 }
