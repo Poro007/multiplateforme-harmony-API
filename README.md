@@ -51,16 +51,23 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 ## LIMITATIONS & AMÉLIORATIONS FUTURES
 
 - Certains endpoints sont lents : optimisation prévue.
-- La gestion des salons est en cours de développement.
-- La partie des messages de salons en live service sera fait plus tard.
+- Ajouter des tests unitaires et d’intégration (maybe).
+- déploiment sera a faire un jour.
 
 ## UML
 ![img.png](img.png)
+
+## AVEC EXPO :
+![img_3.png](img_3.png)
 
 
 ## Pour les messages 
 
 ![img_1.png](img_1.png)
+
+
+## AVEC EXPO NEW :
+![img_2.png](img_2.png)
 
 
 
