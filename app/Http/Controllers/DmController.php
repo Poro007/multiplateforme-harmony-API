@@ -109,7 +109,12 @@ class DmController extends Controller
         return new UserCollection($otherUsers);
     }
 
-
+    /**
+     * Get le DM entre deux users
+     * @param $userId1 - id d'un des user (usualy celui qui est connecté mais pas obligé))
+     * @param $userId2 - id de l'autre user
+     * @return DmResource
+     */
     public function getDmEntreUsers($userId1, $userId2): DmResource
     {
         $dm = Dm::where(function($query) use ($userId1, $userId2) {
