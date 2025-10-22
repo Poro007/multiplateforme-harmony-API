@@ -42,6 +42,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'language' => 'string|in:fr,en',
             'light_mode' => 'boolean',
+            'get_notifications' => 'boolean',
         ]);
 
         $user->update($validated);

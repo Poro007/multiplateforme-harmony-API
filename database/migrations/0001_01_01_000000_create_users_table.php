@@ -18,6 +18,7 @@ return new class extends Migration
             $table->boolean('light_mode')->default(true);
             $table->boolean('is_admin')->default(false);
             $table->string('language')->default('fr');
+            $table->boolean('get_notifications')->default(true);
             $table->rememberToken();
             $table->timestamps();
         });
