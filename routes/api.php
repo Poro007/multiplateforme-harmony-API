@@ -14,25 +14,25 @@ Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
         // Route de connexion/génération de jeton
-        Route::post('/token', 'token')/*->middleware('throttle:login')*/;
+        Route::post('/token', 'token')->middleware('throttle:login');
         Route::post('/', 'store');
-    });
-
-Route::prefix('messages')
-    ->controller(MessageController::class)
-    ->group(function () {
-        Route::get('/', 'index')->middleware(isAdmin::class);
-        Route::post('/', 'store');
-        Route::get('/{message}', 'show');
-        Route::put('/{message}', 'update');
-        Route::get('/{dmId}/message', 'message_dmId');
-        Route::get('/{salonId}/salon/message', 'message_salonId');
-        Route::delete('/{message}', 'destroy')->middleware(isAdmin::class);
     });
 
 Route::middleware('auth:sanctum')->group(function () {
 // Route de déconnexion
     Route::post('/logout', [UserController::class, 'logout']);
+
+    Route::prefix('messages')
+        ->controller(MessageController::class)
+        ->group(function () {
+            Route::get('/', 'index')->middleware(isAdmin::class);
+            Route::post('/', 'store');
+            Route::get('/{message}', 'show');
+            Route::put('/{message}', 'update');
+            Route::get('/{dmId}/message', 'message_dmId');
+            Route::get('/{salonId}/salon/message', 'message_salonId');
+            Route::delete('/{message}', 'destroy')->middleware(isAdmin::class);
+        });
 
     Route::prefix('dms')
         ->controller(DmController::class)
