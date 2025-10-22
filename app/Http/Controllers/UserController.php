@@ -6,6 +6,7 @@ use App\Http\Resources\UserCollection;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use function Laravel\Prompts\password;
 
@@ -13,7 +14,9 @@ class UserController extends Controller
 {
     public function index() : UserCollection
     {
-        $users = User::all();
+        $userActif = Auth::id();
+
+        $users = User::where('id', '!=', $userActif)->get();
         return new UserCollection($users);
     }
 
