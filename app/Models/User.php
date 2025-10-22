@@ -16,10 +16,12 @@ class User extends Authenticatable
         'light_mode',
         'is_admin',
         'language',
+        'get_notifications',
     ];
 
     protected $casts = [
         'light_mode' => 'boolean',
         'is_admin' => 'boolean',
+        'get_notifications' => 'boolean',
     ];
 }
