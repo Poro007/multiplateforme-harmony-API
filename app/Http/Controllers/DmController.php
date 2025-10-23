@@ -86,7 +86,10 @@ class DmController extends Controller
      */
     public function dms_user($userId): DmCollection
     {
-        $dms_users = Dm::where('user_id1', $userId)->get();
+        $dms_users = Dm::where('user_id1', $userId)
+            ->orWhere('user_id2', $userId)
+            ->get();
+
         return new DmCollection($dms_users);
     }
 
