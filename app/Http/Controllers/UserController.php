@@ -6,6 +6,7 @@ use App\Http\Resources\UserCollection;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use function Laravel\Prompts\password;
 
@@ -13,7 +14,9 @@ class UserController extends Controller
 {
     public function index() : UserCollection
     {
-        $users = User::all();
+        $userActif = Auth::id();
+
+        $users = User::where('id', '!=', $userActif)->get();
         return new UserCollection($users);
     }
 
@@ -42,6 +45,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'language' => 'string|in:fr,en',
             'light_mode' => 'boolean',
+            'get_notifications' => 'boolean',
         ]);
 
         $user->update($validated);
@@ -104,6 +108,28 @@ class UserController extends Controller
         $user->dark_mode = $bool_dark;
         $user->save();
         return new UserResource($user);
+    }
+
+    public function refresh(Request $request)
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return response()->json([
+                'message' => 'Utilisateur non authentifié.'
+            ], 401);
+        }
+
+        $request->user()->currentAccessToken()->delete();
+
+        $abilities = $user->is_admin ? ['admin'] : ['user'];
+        $newToken = $user->createToken('token-name', $abilities)->plainTextToken;
+
+        return response()->json([
+            'message' => 'Nouveau jeton généré.',
+            'token' => $newToken,
+            'user' => $user
+        ]);
     }
 
 }

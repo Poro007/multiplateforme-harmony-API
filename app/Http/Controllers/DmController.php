@@ -35,11 +35,27 @@ class DmController extends Controller
      */
     public function store(Request $request): DmResource
     {
-        $dm = DM::create([
-            'user_id1' => $request->user_id1,
-            'user_id2' => $request->user_id2,
+        $data = $request->validate([
+            'user_id1' => ['required','integer','different:user_id2','exists:users,id'],
+            'user_id2' => ['required','integer','exists:users,id'],
         ]);
 
+        $u1 = $data['user_id1'];
+        $u2 = $data['user_id2'];
+
+        $existing = Dm::where(function ($q) use ($u1, $u2) {
+            $q->where('user_id1', $u1)->where('user_id2', $u2);
+        })
+            ->orWhere(function ($q) use ($u1, $u2) {
+                $q->where('user_id1', $u2)->where('user_id2', $u1);
+            })
+            ->first();
+
+        if ($existing) {
+            return new DmResource($existing);
+        }
+
+        $dm = Dm::create(['user_id1' => $u1, 'user_id2' => $u2]);
         return new DmResource($dm);
     }
 
@@ -70,7 +86,10 @@ class DmController extends Controller
      */
     public function dms_user($userId): DmCollection
     {
-        $dms_users = Dm::where('user_id1', $userId)->get();
+        $dms_users = Dm::where('user_id1', $userId)
+            ->orWhere('user_id2', $userId)
+            ->get();
+
         return new DmCollection($dms_users);
     }
 
@@ -92,4 +111,26 @@ class DmController extends Controller
 
         return new UserCollection($otherUsers);
     }
+
+    /**
+     * Get le DM entre deux users
+     * @param $userId1 - id d'un des user (usualy celui qui est connecté mais pas obligé))
+     * @param $userId2 - id de l'autre user
+     * @return DmResource
+     */
+    public function getDmEntreUsers($userId1, $userId2): DmResource
+    {
+        $dm = Dm::where(function($query) use ($userId1, $userId2) {
+            $query->where('user_id1', $userId1)
+                ->where('user_id2', $userId2);
+        })
+            ->orWhere(function($query) use ($userId1, $userId2) {
+                $query->where('user_id1', $userId2)
+                    ->where('user_id2', $userId1);
+            })
+            ->first();
+
+        return new DmResource($dm);
+    }
+
 }

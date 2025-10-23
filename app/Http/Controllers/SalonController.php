@@ -33,9 +33,9 @@ class SalonController extends Controller
      */
     public function store(Request $request) : SalonResource
     {
-        // TODO validation
         $salon = Salon::create([
-            'name' => $request->name
+            'name' => $request->name,
+            'is_private' => $request->is_private
         ]);
         return new SalonResource($salon);
     }
@@ -59,13 +59,26 @@ class SalonController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Salon $salon) : SalonResource
+    public function update(Request $request, $salon)
     {
-        $salon->update([
-            'name' => $request->name
-        ]);
+        try {
+            $validated = $request->validate([
+                'is_private' => 'required|boolean',
+            ]);
 
-        return new SalonResource($salon);
+            $salon = Salon::find($salon);
+
+            if (!$salon) {
+                return response()->json(['error' => 'Salon not found'], 404);
+            }
+
+            $salon->is_private = $validated['is_private'];
+            $salon->save();
+
+            return response()->json(['message' => 'Salon updated successfully', 'salon' => $salon]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 500);
+        }
     }
 
     /**
@@ -75,6 +88,31 @@ class SalonController extends Controller
     {
         $salon->delete();
         return new SalonResource($salon);
+    }
+
+    /**
+     * récupérer TOUS les salons publics
+     */
+    public function getSalonsPublic() : SalonCollection
+    {
+        $salonsPublic = Salon::where('is_private', false)->get();
+        return new SalonCollection($salonsPublic);
+
+    }
+
+    /**
+     * récupérer dont un certain unser fait partis
+     */
+    public function getSalonPriveParticipent($userId)
+    {
+        // récupérer les salons privés dont l'utilisateur fait partie
+        $salonPrive = Salon::where('is_private', true)
+            ->whereHas('members', function ($query) use ($userId) {
+                $query->where('user_id', $userId);
+            })
+            ->get();
+
+        return new SalonCollection($salonPrive);
     }
 
     /**

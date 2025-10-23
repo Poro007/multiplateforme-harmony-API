@@ -21,22 +21,22 @@ class MessageController extends Controller
     {
 
         $request->validate([
-                'dm_id'      => ['nullable','integer','exists:dms,id'],
-                'user_id'    => ['required','integer','exists:users,id'],
+                'dm_id'      => ['nullable','integer'],
+                'salon_id'   => ['nullable','integer'],
+                'user_id'    => ['required','integer'],
                 'channel_id' => ['required','integer'],
                 'contenu'    => ['required','string','max:1000'],
             ]);
 
-            // 3) création message
             $msg = Message::create([
-                'dm_id'   => $request->dm_id,
-                'salon_id'=> null,
+                'dm_id'   => $request->dm_id ?? null,
+                'salon_id'=> $request->salon_id ?? null,
                 'user_id' => $request->user_id,
                 'contenu' => $request->contenu,
                 'date'    => $request->date ?? now(),
             ]);
 
-        event(new MessageEnvoye($msg->toArray(), $request->channel_id));
+        event(new MessageEnvoye($msg->toArray(), $request->channel_id, (bool)$request->dm_id));
 
         return new MessageResource($msg);
     }
@@ -68,5 +68,14 @@ class MessageController extends Controller
     {
         $message_dmId = Message::where('dm_id', $dmId)->get();
         return new MessageCollection($message_dmId);
+    }
+
+    /**
+     * Show all the dms for the specified user.
+     */
+    public function message_salonId($salonId): MessageCollection
+    {
+        $message_salonId = Message::where('salon_id', $salonId)->get();
+        return new MessageCollection($message_salonId);
     }
 }

@@ -30,7 +30,8 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 5. Ouvrir un terminal wsl et installer les dépendances avec `composer install`
 6. Démarrer Docker.
 7. Démarrer les conteneurs Docker dans wsl avec `sail up -d` ou `./vendor/bin/sail up -d`
-8. Lancer les migrations et les seeders dans wsl avec `docker compose exec app php artisan migrate:fresh --seed`
+8. faire la commande : `docker compose exec app php artisan migrate`
+8. Lancer les migrations et les seeders dans wsl avec `docker compose exec app php artisan migrate:fresh --seed --force`
 
 
 ## UTILISATION
@@ -50,16 +51,23 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 ## LIMITATIONS & AMÉLIORATIONS FUTURES
 
 - Certains endpoints sont lents : optimisation prévue.
-- La gestion des salons est en cours de développement.
-- La partie des messages de salons en live service sera fait plus tard.
+- Ajouter des tests unitaires et d’intégration (maybe).
+- déploiment sera a faire un jour.
 
 ## UML
 ![img.png](img.png)
+
+## AVEC EXPO :
+![img_3.png](img_3.png)
 
 
 ## Pour les messages 
 
 ![img_1.png](img_1.png)
+
+
+## AVEC EXPO NEW :
+![img_2.png](img_2.png)
 
 
 
