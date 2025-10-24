@@ -52,7 +52,7 @@ Route::middleware('auth:sanctum')->group(function () {
         ->group(function () {
             Route::patch('/{user}', 'update');
             Route::post('/refresh', 'refresh');
-            Route::get('/', 'index')->middleware(isAdmin::class);
+            Route::get('/', 'index');
             Route::delete('/{user}', 'destroy')->middleware(isAdmin::class);
             Route::get('/{user}', 'show');
             Route::put('/{user}/setDarkMode', 'setDarkMode');
