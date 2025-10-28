@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\MessageEnvoye;
 use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageResource;
-use App\Models\Dm;
 use App\Models\Message;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redis;
 
 class MessageController extends Controller
 {
@@ -36,7 +35,17 @@ class MessageController extends Controller
                 'date'    => $request->date ?? now(),
             ]);
 
-        event(new MessageEnvoye($msg->toArray(), $request->channel_id, (bool)$request->dm_id));
+
+        if ($request->dm_id === null) {
+            $channel = "dm.{$request->dm_id}";
+        } else
+        {
+            $channel = "salon.{$request->salon_id}";
+        }
+
+        Redis::publish($msg, $channel);
+
+        //event(new MessageEnvoye($msg->toArray(), $request->channel_id, (bool)$request->dm_id));
 
         return new MessageResource($msg);
     }

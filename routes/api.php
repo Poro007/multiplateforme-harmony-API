@@ -14,7 +14,7 @@ Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
         // Route de connexion/génération de jeton
-        Route::post('/token', 'token')->middleware('throttle:login');
+        Route::post('/token', 'token'); //->middleware('throttle:login');
         Route::post('/', 'store');
     });
 
@@ -89,16 +89,4 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/public/notMembers/{user}', 'getSalonsPublicUserNotMember');
         });
 
-});
-
-// essaye de faire fonctionner le broadcast
-Route::post('/subscribe', function (Request $request) {
-    // This could return an auth token or confirmation for channel subscription
-    // For demo, return a success response
-    return response()->json(['subscribed' => true, 'channel' => 'hello-world']);
-});
-
-Route::post('/send-hello', function () {
-    broadcast(new HelloWorldEvent('Hello World'))->toOthers();
-    return response()->json(['sent' => true]);
 });
