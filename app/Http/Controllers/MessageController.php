@@ -6,6 +6,7 @@ use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageResource;
 use App\Models\Message;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
 
 class MessageController extends Controller
@@ -27,24 +28,22 @@ class MessageController extends Controller
                 'contenu'    => ['required','string','max:1000'],
             ]);
 
-            $msg = Message::create([
-                'dm_id'   => $request->dm_id ?? null,
-                'salon_id'=> $request->salon_id ?? null,
-                'user_id' => $request->user_id,
-                'contenu' => $request->contenu,
-                'date'    => $request->date ?? now(),
-            ]);
+        $msg = Message::create([
+            'dm_id'   => $request->dm_id ?? null,
+            'salon_id'=> $request->salon_id ?? null,
+            'user_id' => $request->user_id,
+            'contenu' => $request->contenu,
+            'date'    => $request->date ?? now(),
+        ]);
 
+        $channel = $request->dm_id ? "dm.{$request->dm_id}" : "salon.{$request->salon_id}";
 
-        if ($request->dm_id === null) {
-            $channel = "dm.{$request->dm_id}";
-        } else
-        {
-            $channel = "salon.{$request->salon_id}";
+        try {
+            Redis::publish($channel, json_encode($msg->toArray(), JSON_UNESCAPED_UNICODE));
+        } catch (\Throwable $e) {
+            Log::error('Redis publish failed', ['ex' => $e->getMessage()]);
+            // on ne casse pas la réponse REST
         }
-
-        Redis::publish($msg, $channel);
-
         //event(new MessageEnvoye($msg->toArray(), $request->channel_id, (bool)$request->dm_id));
 
         return new MessageResource($msg);

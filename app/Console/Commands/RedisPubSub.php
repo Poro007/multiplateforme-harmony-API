@@ -8,17 +8,38 @@ use App\Events\MessageEnvoye; // Event Laravel qui implémente ShouldBroadcastNo
 
 class RedisPubSub extends Command
 {
-    protected $signature = 'bridge:pubsub-reverb {pattern=dm/salon.id}';
+    protected $signature = 'bridge:pubsub-reverb {--pattern=*}';
     protected $description = 'PSUBSCRIBE Redis et rebroadcast vers Reverb';
 
     public function handle(): int
     {
-        $pattern = $this->argument('pattern');
-        $this->info("Subscribing to RedisPubSub pattern: {$pattern}");
+        $patterns = $this->option('pattern') === '*'
+            ? ['dm.*', 'salon.*']
+            : (array) $this->option('pattern');
 
-        // PSUBSCRIBE
-        Redis::psubscribe([$pattern], function (array $message, string $channel) {
-            event(new MessageEnvoye($message, $channel));
+        $this->info('PSUBSCRIBE: '.implode(', ', $patterns));
+
+        Redis::psubscribe($patterns, function (...$args) {
+            $channel = null;
+            $message = null;
+
+            if (count($args) === 4) {
+                [, , $channel, $message] = $args;
+            } elseif (count($args) === 3) {
+                [, $channel, $message] = $args;
+            } elseif (count($args) === 2) {
+                [$message, $channel] = $args;
+            } else {
+                return;
+            }
+
+            // JSON → array
+            $payload = is_string($message) ? json_decode($message, true) : $message;
+            if (!is_array($payload)) {
+                return;
+            }
+
+            event(new MessageEnvoye($payload, $channel));
         });
 
         return self::SUCCESS;
