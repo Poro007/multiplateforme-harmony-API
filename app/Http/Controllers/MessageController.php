@@ -42,7 +42,6 @@ class MessageController extends Controller
             Redis::publish($channel, json_encode($msg->toArray(), JSON_UNESCAPED_UNICODE));
         } catch (\Throwable $e) {
             Log::error('Redis publish failed', ['ex' => $e->getMessage()]);
-            // on ne casse pas la réponse REST
         }
         //event(new MessageEnvoye($msg->toArray(), $request->channel_id, (bool)$request->dm_id));
 
