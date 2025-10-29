@@ -13,18 +13,7 @@ class Kernel extends ConsoleKernel
      */
     protected $commands = [
         RedisPubSub::class,
-        // Ajoute ici d'autres commandes au besoin
     ];
-
-    /**
-     * Planificateur (facultatif).
-     */
-    protected function schedule(Schedule $schedule): void
-    {
-        // Exemple: relancer périodiquement un healthcheck du bridge
-        // $schedule->command('bridge:pubsub-reverb')->everyFiveMinutes();
-    }
-
     /**
      * Chargement des commandes (auto + routes/console.php).
      */

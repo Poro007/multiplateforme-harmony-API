@@ -24,7 +24,6 @@ class MessageController extends Controller
                 'dm_id'      => ['nullable','integer'],
                 'salon_id'   => ['nullable','integer'],
                 'user_id'    => ['required','integer'],
-                'channel_id' => ['required','integer'],
                 'contenu'    => ['required','string','max:1000'],
             ]);
 
@@ -38,12 +37,24 @@ class MessageController extends Controller
 
         $channel = $request->dm_id ? "dm.{$request->dm_id}" : "salon.{$request->salon_id}";
 
+        $payload = json_encode([
+            'message' => [
+                'id'       => $msg->id,
+                'dm_id'    => $msg->dm_id,
+                'salon_id' => $msg->salon_id,
+                'user_id'  => $msg->user_id,
+                'contenu'  => $msg->contenu,
+            ],
+            'channel' => $channel,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
         try {
-            Redis::publish($channel, json_encode($msg->toArray(), JSON_UNESCAPED_UNICODE));
+            Redis::publish($channel, $payload);
+
+            Log::info('[API] Redis publish ok');
         } catch (\Throwable $e) {
-            Log::error('Redis publish failed', ['ex' => $e->getMessage()]);
+            Log::error('Redis publish failed');
         }
-        //event(new MessageEnvoye($msg->toArray(), $request->channel_id, (bool)$request->dm_id));
 
         return new MessageResource($msg);
     }
