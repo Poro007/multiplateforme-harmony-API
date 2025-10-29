@@ -52,23 +52,14 @@ services:
             dockerfile: Dockerfile-reverb
         container_name: laravel-reverb
         ports:
-            - "8080:8080"
+            - "8090:8080"
         depends_on:
             - app
             - redis
-        env_file:
-            - ./.env              # <- partage REVERB_APP_*, APP_KEY, etc.
         environment:
-            APP_ENV: local
-            APP_DEBUG: "true"
-            BROADCAST_DRIVER: reverb
-            REVERB_SERVER_HOST: 0.0.0.0
-            REVERB_SERVER_PORT: 8080
             REDIS_HOST: redis
             REDIS_PORT: 6379
-        volumes:
-            - .:/var/www          # utile en dev pour prendre config/reverb.php live
-        command: [ "php","artisan","reverb:start","--host=0.0.0.0","--port=8080" ]
+        command: [ "php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080" ]
 volumes:
     mysql-data:
     redis-data:
