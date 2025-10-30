@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Events\MessageEnvoye;
+use App\Events\TypingEvent;
 use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageResource;
 use App\Models\Dm;
@@ -24,7 +25,6 @@ class MessageController extends Controller
                 'dm_id'      => ['nullable','integer'],
                 'salon_id'   => ['nullable','integer'],
                 'user_id'    => ['required','integer'],
-                'channel_id' => ['required','integer'],
                 'contenu'    => ['required','string','max:1000'],
             ]);
 
@@ -36,7 +36,7 @@ class MessageController extends Controller
                 'date'    => $request->date ?? now(),
             ]);
 
-        event(new MessageEnvoye($msg->toArray(), $request->channel_id, (bool)$request->dm_id));
+        event(new MessageEnvoye($msg->toArray()));
 
         return new MessageResource($msg);
     }
@@ -77,5 +77,16 @@ class MessageController extends Controller
     {
         $message_salonId = Message::where('salon_id', $salonId)->get();
         return new MessageCollection($message_salonId);
+    }
+
+    public function typing(Request $req)
+    {
+        event(new TypingEvent(
+            userId: (int)$req->user()->id,
+            channelName: $req->channel,
+            typing: $req->typing,
+        ));
+
+        return response()->noContent(); // 204
     }
 }

@@ -14,7 +14,7 @@ Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
         // Route de connexion/génération de jeton
-        Route::post('/token', 'token')->middleware('throttle:login');
+        Route::post('/token', 'token'); //->middleware('throttle:login');
         Route::post('/', 'store');
     });
 
@@ -27,6 +27,7 @@ Route::prefix('messages')
         Route::put('/{message}', 'update');
         Route::get('/{dmId}/message', 'message_dmId');
         Route::get('/{salonId}/salon/message', 'message_salonId');
+        Route::post('/typing', 'typing');
         Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
     });
 
