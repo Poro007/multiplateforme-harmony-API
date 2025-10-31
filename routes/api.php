@@ -14,44 +14,45 @@ Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
         // Route de connexion/génération de jeton
-        Route::post('/token', 'token'); //->middleware('throttle:login');
+        Route::post('/token', 'token'); #->middleware('throttle:login');
         Route::post('/', 'store');
-    });
-
-Route::prefix('messages')
-    ->controller(MessageController::class)
-    ->group(function () {
-        Route::get('/', 'index'); // ->middleware(isAdmin::class);
-        Route::post('/', 'store');
-        Route::get('/{message}', 'show');
-        Route::put('/{message}', 'update');
-        Route::get('/{dmId}/message', 'message_dmId');
-        Route::get('/{salonId}/salon/message', 'message_salonId');
-        Route::delete('/{message}', 'destroy'); //->middleware(isAdmin::class);
-    });
-
-Route::prefix('dms')
-    ->controller(DmController::class)
-    ->group(function () {
-        Route::get('/', 'index'); // ->middleware(isAdmin::class);
-        Route::post('/', 'store');
-        Route::get('/{dm}', 'show');
-        Route::put('/{dm}', 'update');
-        Route::get('/user/{userId}', 'dms_user');
-        Route::get('/user/{userId}/other', 'dms_other_user');
-        Route::delete('/{dm}', 'destroy'); //->middleware(isAdmin::class);
     });
 
 Route::middleware('auth:sanctum')->group(function () {
 // Route de déconnexion
     Route::post('/logout', [UserController::class, 'logout']);
 
+    Route::prefix('messages')
+        ->controller(MessageController::class)
+        ->group(function () {
+            Route::get('/', 'index')->middleware(isAdmin::class);
+            Route::post('/', 'store');
+            Route::get('/{message}', 'show');
+            Route::put('/{message}', 'update');
+            Route::get('/{dmId}/message', 'message_dmId');
+            Route::get('/{salonId}/salon/message', 'message_salonId');
+            Route::delete('/{message}', 'destroy')->middleware(isAdmin::class);
+        });
+
+    Route::prefix('dms')
+        ->controller(DmController::class)
+        ->group(function () {
+            Route::get('/', 'index')->middleware(isAdmin::class);
+            Route::post('/', 'store');
+            Route::get('/{dm}', 'show');
+            Route::put('/{dm}', 'update');
+            Route::get('/user/{userId}', 'dms_user');
+            Route::get('/user/{userId}/other', 'dms_other_user');
+            Route::delete('/{dm}', 'destroy')->middleware(isAdmin::class);
+            Route::get('/entre/{userId1}/{userId2}', 'getDmEntreUsers');
+        });
+
     Route::prefix('user')
         ->controller(UserController::class)
         ->group(function () {
             Route::patch('/{user}', 'update');
             Route::post('/refresh', 'refresh');
-            Route::get('/', 'index')->middleware(isAdmin::class);
+            Route::get('/', 'index');
             Route::delete('/{user}', 'destroy')->middleware(isAdmin::class);
             Route::get('/{user}', 'show');
             Route::put('/{user}/setDarkMode', 'setDarkMode');
@@ -89,4 +90,16 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/public/notMembers/{user}', 'getSalonsPublicUserNotMember');
         });
 
+});
+
+// essaye de faire fonctionner le broadcast
+Route::post('/subscribe', function (Request $request) {
+    // This could return an auth token or confirmation for channel subscription
+    // For demo, return a success response
+    return response()->json(['subscribed' => true, 'channel' => 'hello-world']);
+});
+
+Route::post('/send-hello', function () {
+    broadcast(new HelloWorldEvent('Hello World'))->toOthers();
+    return response()->json(['sent' => true]);
 });
