@@ -70,6 +70,11 @@ services:
         environment:
             REDIS_HOST: redis
             REDIS_PORT: 6379
+            DB_HOST: mysql
+            DB_PORT: 3306
+            DB_DATABASE: laravel
+            DB_USERNAME: sail
+            DB_PASSWORD: password
         command: [ "php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080" ]
 volumes:
     mysql-data:
