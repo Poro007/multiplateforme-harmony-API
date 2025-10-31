@@ -25,6 +25,17 @@ services:
             - mysql
             - redis
 
+    nginx:
+        build:
+            context: .
+            dockerfile: nginx/Dockerfile
+        image: harmony-api-nginx
+        ports:
+            -   "8081:81"
+            -   "8443:443"
+        depends_on:
+            - app
+
     mysql:
         image: mysql:8.0
         container_name: laravel-mysql
