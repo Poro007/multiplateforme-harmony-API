@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\MessageEnvoye;
 use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageResource;
 use App\Models\Message;
@@ -45,16 +46,30 @@ class MessageController extends Controller
                 'user_id'  => $msg->user_id,
                 'contenu'  => $msg->contenu,
             ],
-            'channel' => $channel,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {
+            // Event public si tu utilises echo.channel('dm.X')
+            event(new MessageEnvoye($msg->toArray()));
+            Log::info('[API] Broadcast ok', ['id' => $msg->id]);
+        } catch (\Throwable $e) {
+            // on NE casse PAS la requête : on log seulement
+            Log::error('[API] Broadcast failed', ['id' => $msg->id, 'err' => $e->getMessage()]);
+        }
+
+        /*
+        try {
             Redis::publish($channel, $payload);
 
-            Log::info('[API] Redis publish ok');
+            Log::info('[API] Redis publish ok', ['channel' => $channel, 'id' => $msg->id]);
         } catch (\Throwable $e) {
-            Log::error('Redis publish failed');
+            Log::error('[API] Redis publish failed', [
+                'channel' => $channel,
+                'id'      => $msg->id,
+                'err'     => $e->getMessage(),
+            ]);
         }
+        */
 
         return new MessageResource($msg);
     }

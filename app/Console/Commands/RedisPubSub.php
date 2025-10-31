@@ -5,100 +5,73 @@ namespace App\Console\Commands;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
-use App\Events\MessageEnvoye; // implements ShouldBroadcastNow
+use App\Events\MessageEnvoye; // ShouldBroadcastNow
 
 class RedisPubSub extends Command
 {
     /**
-     * USAGE
-     *  - Un canal :
-     *      php artisan bridge:sub dm.1
-     *  - Plusieurs canaux :
-     *      php artisan bridge:sub dm.1 dm.2 salon.5
-     *  - Sans argument → défaut = dm.1
+     * USAGE (patterns uniquement):
+     *   php artisan bridge:sub dm.* salon.*
      */
-    protected $signature   = 'bridge:sub {channels* : Exact Redis channels to SUBSCRIBE (ex: dm.1 salon.2)}';
-    protected $description = 'SUBSCRIBE to Redis channels and re-broadcast to Reverb with detailed logs';
+    protected $signature   = 'bridge:sub {patterns* : Redis channel patterns (ex: dm.* salon.*)}';
+    protected $description = 'PSUBSCRIBE to Redis patterns and re-broadcast to Reverb (no SUBSCRIBE, no wildcard detection)';
 
     public function handle(): int
     {
-        $channels = (array) $this->argument('channels');
-        if (empty($channels)) {
-            $channels = ['dm.1']; // défaut
+        $patterns = (array) $this->argument('patterns');
+        if (empty($patterns)) {
+            $this->warn('No patterns provided (ex: dm.* salon.*)');
+            return self::SUCCESS;
         }
 
-        $this->banner('SUBSCRIBE -> '.implode(', ', $channels));
-        Log::info('[Bridge:SUB] start', ['channels' => $channels]);
+        $this->banner('PSUBSCRIBE -> '.implode(' ', $patterns));
+        Log::info('[Bridge:SUB] start', ['patterns' => $patterns, 'mode' => 'psub']);
 
-        // Callback pour SUB (sous Laravel, on reçoit le plus souvent ($message, $channel))
-        $callback = function (...$args) {
-            [$channel, $message] = $this->normalizeSubArgs($args);
-
-
-            $this->line(sprintf("→ [SUB] recv on %s | raw len=%s",
-                $channel ?? '(unknown)',
-                is_string($message) ? strlen($message) : (is_null($message) ? 'null' : 'n/a')
-            ));
-            Log::debug('[Bridge:SUB] recv', ['channel'=>$channel, 'raw'=>$message]);
-
-            // Décode le payload (on attend un JSON)
-            $payload = is_string($message) ? json_decode($message, true) : $message;
-            if (!is_array($payload)) {
-                $this->warn("⚠ payload non JSON sur {$channel}");
-                Log::warning('[Bridge:SUB] Non-JSON payload', ['channel'=>$channel, 'raw'=>$message]);
-                return;
+        while (true) {
+            try {
+                Redis::connection('pubsub')->psubscribe($patterns, function ($message, $channel) {
+                    $this->handleMessage($channel, $message);
+                });
+            } catch (\Throwable $e) {
+                $this->error('PubSub dropped: '.$e->getMessage());
+                Log::error('[Bridge:SUB] dropped', ['err' => $e->getMessage()]);
+                sleep(1);
             }
-
-            // Normalisation : ton API publie {message:{...}, channel:"dm.X"} — on gère aussi le cas direct {...}
-            $msg  = $payload['message'] ?? $payload;
-            $chan = $payload['channel'] ?? $channel;
-
-            if (!$chan || !is_array($msg)) {
-                $this->warn("⚠ payload incomplet (chan/msg) sur {$channel}");
-                Log::warning('[Bridge:SUB] Incomplete payload', compact('chan','msg','payload'));
-                return;
-            }
-
-            // Aperçu
-            $preview = substr(json_encode($msg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 140);
-            $this->info("REBROADCAST {$chan} -> id=".($msg['id'] ?? 'n/a')." | {$preview}...");
-            Log::info('[Bridge:SUB] Rebroadcast', ['channel'=>$chan, 'id'=>$msg['id'] ?? null]);
-
-            event(new MessageEnvoye($msg, $chan));
-
-        };
-
-        // Process bloquant (long-running)
-        Redis::subscribe($channels, $callback);
-
-        return self::SUCCESS;
+        }
     }
 
-    /**
-     * Normalise les signatures possibles (selon driver)
-     * Le plus courant avec SUB via la façade: ($message, $channel).
-     * On retombe sur ($channel, $message) pour le reste du code.
-     */
-    private function normalizeSubArgs(array $args): array
+    private function handleMessage(?string $channel, $raw): void
     {
-        $channel = null; $message = null;
+        $len = is_string($raw) ? strlen($raw) : (is_null($raw) ? 'null' : 'n/a');
+        $this->line(sprintf("→ [SUB] recv on %s | raw len=%s", $channel ?? '(unknown)', $len));
+        Log::debug('[Bridge:SUB] recv', ['channel' => $channel, 'raw' => is_string($raw) ? $raw : $len]);
 
-        if (count($args) === 2) {
-            // Cas Laravel le plus fréquent : ($message, $channel)
-            if (is_string($args[1])) {
-                [$message, $channel] = $args;
-            } else {
-                // Au cas où un driver inverserait
-                [$channel, $message] = $args;
+        try {
+            $payload = is_string($raw) ? json_decode($raw, true) : $raw;
+            if (!is_array($payload)) {
+                $this->warn("⚠ payload non JSON sur {$channel}");
+                Log::warning('[Bridge:SUB] Non-JSON payload', ['channel' => $channel, 'raw' => $raw]);
+                return;
             }
-        } elseif (count($args) === 3) {
-            // Rare, mais on garde un filet
-            [$redis, $channel, $message] = $args;
-        } else {
-            Log::warning('[Bridge:SUB] Unexpected callback args count', ['count'=>count($args), 'args'=>$args]);
-        }
 
-        return [$channel, $message];
+            $msg  = $payload['message'] ?? $payload;
+
+            if (!is_array($msg)) {
+                $this->warn("⚠ payload incomplet (message) sur {$channel}");
+                Log::warning('[Bridge:SUB] Incomplete payload', compact('channel','payload'));
+                return;
+            }
+
+            $preview = substr(json_encode($msg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 140);
+            $this->info("REBROADCAST {$channel} -> id=".($msg['id'] ?? 'n/a')." | {$preview}...");
+            Log::info('[Bridge:SUB] Rebroadcast', ['channel'=>$channel, 'id'=>$msg['id'] ?? null]);
+
+            //event(new MessageEnvoye($msg));
+
+        } catch (\Throwable $e) {
+            $this->warn('Handler error: '.$e->getMessage());
+            Log::error('[Bridge:SUB] handler error', ['err' => $e->getMessage()]);
+        }
     }
 
     private function banner(string $text): void

@@ -32,6 +32,7 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 7. Démarrer les conteneurs Docker dans wsl avec `sail up -d` ou `./vendor/bin/sail up -d`
 8. faire la commande : `docker compose exec app php artisan migrate`
 8. Lancer les migrations et les seeders dans wsl avec `docker compose exec app php artisan migrate:fresh --seed --force`
+9. Activer redis : `docker compose exec app php artisan bridge:sub dm.* salon.*`
 
 
 ## UTILISATION

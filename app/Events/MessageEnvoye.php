@@ -11,14 +11,16 @@ class MessageEnvoye implements ShouldBroadcastNow
 {
     use Dispatchable, SerializesModels;
 
-    public function __construct(
-        public array $message,
-        public string $channel
-    ) {}
+    public function __construct(public array $message) {}
 
     public function broadcastOn(): Channel
     {
-        return new Channel($this->channel);
+        $dm    = $this->message->dm_id   ?? null;
+        $salon = $this->message->salon_id ?? null;
+
+        return $dm
+            ? new Channel("dm.$dm")
+            : new Channel("salon.$salon");
     }
 
     public function broadcastAs(): string
@@ -28,6 +30,6 @@ class MessageEnvoye implements ShouldBroadcastNow
 
     public function broadcastWith(): array
     {
-        return ['message' => $this->message, 'channel_id' => $this->channel];
+        return ['message' => $this->message];
     }
 }

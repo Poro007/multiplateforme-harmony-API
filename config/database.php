@@ -144,24 +144,22 @@ return [
 
     'redis' => [
         'client' => env('REDIS_CLIENT', 'phpredis'),
-        'options' => [
-            'prefix' => env('REDIS_PREFIX', 'laravel_database_'),
-        ],
+
         'default' => [
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => (int) env('REDIS_PORT', 6379),
-            'database' => (int) env('REDIS_DB', 0),
-            'read_write_timeout' => 60,
-            'timeout' => 5,
+            'host' => env('REDIS_HOST', 'redis'),
+            'password' => env('REDIS_PASSWORD'),
+            'port' => env('REDIS_PORT', 6379),
+            'database' => env('REDIS_DB', 0),
         ],
+
         'pubsub' => [
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => (int) env('REDIS_PORT', 6379),
-            'database' => (int) env('REDIS_DB', 0),
-            'read_write_timeout' => -1,
-            'timeout' => 5,
+            'host' => env('REDIS_HOST', 'redis'),
+            'password' => env('REDIS_PASSWORD'),
+            'port' => env('REDIS_PORT', 6379),
+            'database' => env('REDIS_DB', 0),
+
+            'read_timeout' => 0,  // blocage infini
+            'persistent'   => true,
         ],
     ],
 
