@@ -67,6 +67,7 @@ services:
         depends_on:
             - app
             - redis
+            - mysql
         environment:
             REDIS_HOST: redis
             REDIS_PORT: 6379
