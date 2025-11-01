@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\MessageEnvoye;
 use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageResource;
-use App\Models\Dm;
 use App\Models\Message;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Redis;
 
 class MessageController extends Controller
 {
@@ -24,19 +24,38 @@ class MessageController extends Controller
                 'dm_id'      => ['nullable','integer'],
                 'salon_id'   => ['nullable','integer'],
                 'user_id'    => ['required','integer'],
-                'channel_id' => ['required','integer'],
                 'contenu'    => ['required','string','max:1000'],
             ]);
 
-            $msg = Message::create([
-                'dm_id'   => $request->dm_id ?? null,
-                'salon_id'=> $request->salon_id ?? null,
-                'user_id' => $request->user_id,
-                'contenu' => $request->contenu,
-                'date'    => $request->date ?? now(),
-            ]);
+        $msg = Message::create([
+            'dm_id'   => $request->dm_id ?? null,
+            'salon_id'=> $request->salon_id ?? null,
+            'user_id' => $request->user_id,
+            'contenu' => $request->contenu,
+            'date'    => $request->date ?? now(),
+        ]);
 
-        event(new MessageEnvoye($msg->toArray(), $request->channel_id, (bool)$request->dm_id));
+        $channel = $msg->dm_id ? "dm.{$msg->dm_id}" : "salon.{$msg->salon_id}";
+
+        $payload = json_encode([
+            'id'       => $msg->id,
+            'dm_id'    => $msg->dm_id,
+            'salon_id' => $msg->salon_id,
+            'user_id'  => $msg->user_id,
+            'contenu'  => $msg->contenu,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        try {
+            Redis::publish($channel, $payload);
+
+            Log::info('[API] Redis publish ok', ['channel' => $channel, 'id' => $msg->id]);
+        } catch (\Throwable $e) {
+            Log::error('[API] Redis publish failed', [
+                'channel' => $channel,
+                'id'      => $msg->id,
+                'err'     => $e->getMessage(),
+            ]);
+        }
 
         return new MessageResource($msg);
     }
