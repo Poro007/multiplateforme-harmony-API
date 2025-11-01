@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\MessageEnvoye;
 use App\Http\Resources\MessageCollection;
 use App\Http\Resources\MessageResource;
 use App\Models\Message;
@@ -36,16 +35,14 @@ class MessageController extends Controller
             'date'    => $request->date ?? now(),
         ]);
 
-        $channel = $request->dm_id ? "dm.{$request->dm_id}" : "salon.{$request->salon_id}";
+        $channel = $msg->dm_id ? "dm.{$msg->dm_id}" : "salon.{$msg->salon_id}";
 
         $payload = json_encode([
-            'message' => [
-                'id'       => $msg->id,
-                'dm_id'    => $msg->dm_id,
-                'salon_id' => $msg->salon_id,
-                'user_id'  => $msg->user_id,
-                'contenu'  => $msg->contenu,
-            ],
+            'id'       => $msg->id,
+            'dm_id'    => $msg->dm_id,
+            'salon_id' => $msg->salon_id,
+            'user_id'  => $msg->user_id,
+            'contenu'  => $msg->contenu,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {

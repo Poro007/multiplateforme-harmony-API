@@ -19,18 +19,14 @@ class RedisPubSub extends Command
     public function handle(): int
     {
         $patterns = (array) $this->argument('patterns');
-        if (empty($patterns)) {
-            $this->warn('No patterns provided (ex: dm.* salon.*)');
-            return self::SUCCESS;
-        }
 
         $this->banner('PSUBSCRIBE -> '.implode(' ', $patterns));
-        Log::info('[Bridge:SUB] start', ['patterns' => $patterns, 'mode' => 'psub']);
+        Log::info('[Bridge:SUB] start', ['patterns' => $patterns]);
 
         while (true) {
             try {
-                Redis::connection('pubsub')->psubscribe($patterns, function ($message, $channel) {
-                    $this->handleMessage($channel, $message);
+                Redis::connection('pubsub')->psubscribe($patterns, function ($channel, $message) {
+                    $this->handleMessage($message, $channel);
                 });
             } catch (\Throwable $e) {
                 $this->error('PubSub dropped: '.$e->getMessage());
@@ -40,33 +36,18 @@ class RedisPubSub extends Command
         }
     }
 
-    private function handleMessage(?string $channel, $raw): void
+    private function handleMessage(string $channel, $message): void
     {
-        $len = is_string($raw) ? strlen($raw) : (is_null($raw) ? 'null' : 'n/a');
-        $this->line(sprintf("→ [SUB] recv on %s | raw len=%s", $channel ?? '(unknown)', $len));
-        Log::debug('[Bridge:SUB] recv', ['channel' => $channel, 'raw' => is_string($raw) ? $raw : $len]);
+        Log::debug('[Bridge:SUB] recv', ['channel' => $channel, 'message' => $message]);
 
         try {
-            $payload = is_string($raw) ? json_decode($raw, true) : $raw;
-            if (!is_array($payload)) {
-                $this->warn("⚠ payload non JSON sur {$channel}");
-                Log::warning('[Bridge:SUB] Non-JSON payload', ['channel' => $channel, 'raw' => $raw]);
-                return;
-            }
-
-            $msg  = $payload['message'] ?? $payload;
-
-            if (!is_array($msg)) {
-                $this->warn("⚠ payload incomplet (message) sur {$channel}");
-                Log::warning('[Bridge:SUB] Incomplete payload', compact('channel','payload'));
-                return;
-            }
+            $msg = json_decode($message, true);
 
             $preview = substr(json_encode($msg, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), 0, 140);
             $this->info("REBROADCAST {$channel} -> id=".($msg['id'] ?? 'n/a')." | {$preview}...");
             Log::info('[Bridge:SUB] Rebroadcast', ['channel'=>$channel, 'id'=>$msg['id'] ?? null]);
 
-            //event(new MessageEnvoye($msg));
+            event(new MessageEnvoye($msg));
 
         } catch (\Throwable $e) {
             $this->warn('Handler error: '.$e->getMessage());
