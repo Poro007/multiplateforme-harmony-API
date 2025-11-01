@@ -56,10 +56,11 @@ services:
         depends_on:
             - app
             - redis
+            - mysql
         environment:
             REDIS_HOST: redis
             REDIS_PORT: 6379
-        command: [ "php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080" ]
+        command: [ "sh", "-c", "sleep 2 && php artisan reverb:start --host=0.0.0.0 --port=8080"]
 volumes:
     mysql-data:
     redis-data:
