@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Redis;
 use function Laravel\Prompts\password;
 
 class UserController extends Controller
@@ -130,6 +132,27 @@ class UserController extends Controller
             'token' => $newToken,
             'user' => $user
         ]);
+    }
+
+    public function presence(Request $request)
+    {
+        $payload = json_encode([
+            "user_id" => $request->user_id,
+            "estPresent" => $request->estPresent,
+            "channel" => $request->channel,
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        try {
+            Redis::publish($request->channel, $payload);
+
+            Log::info('[API] Redis publish ok', ['channel' => "presence", 'id' => $request->user_id]);
+        } catch (\Throwable $e) {
+            Log::error('[API] Redis publish failed', [
+                'channel' => $request->channel,
+                'id'      => $request->user_id,
+                'err'     => $e->getMessage(),
+            ]);
+        }
     }
 
 }
