@@ -14,7 +14,7 @@ class RedisPubSub extends Command
      * USAGE (patterns uniquement):
      *   php artisan bridge:sub dm.* salon.*
      */
-    protected $signature   = 'bridge:sub {patterns* : Redis channel patterns (ex: dm.* salon.* presence)}';
+    protected $signature   = 'bridge:sub {patterns* : Redis channel patterns (ex: dm.* salon.*)}';
     protected $description = 'PSUBSCRIBE to Redis patterns and re-broadcast to Reverb (no SUBSCRIBE, no wildcard detection)';
 
     public function handle(): int

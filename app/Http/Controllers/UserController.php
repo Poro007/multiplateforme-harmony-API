@@ -136,16 +136,23 @@ class UserController extends Controller
 
     public function presence(Request $request)
     {
+        $user = User::where('id', $request->user_id)->first();
+        $user->update([
+            'estOnline' => $request->estPresent,
+        ]);
+
         $payload = json_encode([
+            "id" => $request->id,
             "user_id" => $request->user_id,
             "estPresent" => $request->estPresent,
             "channel" => $request->channel,
+            "estMessage" => $request->estMessage,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {
             Redis::publish($request->channel, $payload);
 
-            Log::info('[API] Redis publish ok', ['channel' => "presence", 'id' => $request->user_id]);
+            Log::info('[API] Redis publish ok', ['channel' => "$request->channel", 'id' => $request->user_id]);
         } catch (\Throwable $e) {
             Log::error('[API] Redis publish failed', [
                 'channel' => $request->channel,

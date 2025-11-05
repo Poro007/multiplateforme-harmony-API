@@ -13,3 +13,7 @@ Broadcast::channel('dm.{dmId}', function (User $user, int $dmId) {
 Broadcast::channel('salon.{salonId}', function (User $user, int $salonId) {
     return $user->salons()->where('salon_id', $salonId)->exists();
 });
+
+Broadcast::channel('presence.1', function ($user, $id) {
+    return true;
+});

@@ -21,7 +21,7 @@ class PresenceEnvoye implements ShouldBroadcastNow
 
     public function broadcastOn(): Channel
     {
-        return new Channel("presence");
+        return new Channel($this->payload['channel']);
     }
 
     public function broadcastAs(): string
@@ -31,6 +31,6 @@ class PresenceEnvoye implements ShouldBroadcastNow
 
     public function broadcastWith(): array
     {
-        return ['presence' => $this->payload];
+        return ['message' => $this->payload];
     }
 }
