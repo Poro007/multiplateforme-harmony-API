@@ -60,7 +60,6 @@ services:
             - "6379:6379"
         volumes:
             - redis-data:/data
-        
 
     reverb:
         image: laravel-app
