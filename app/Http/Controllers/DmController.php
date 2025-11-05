@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\UserTyping;
 use App\Http\Resources\DmCollection;
 use App\Http\Resources\DmResource;
 use App\Http\Resources\UserCollection;
@@ -131,6 +132,21 @@ class DmController extends Controller
             ->first();
 
         return new DmResource($dm);
+    }
+
+    public function typing(Request $request, int $dmId)
+    {
+        $data = $request->validate([
+            'user_id'  => ['required', 'integer'],
+            'isTyping' => ['required', 'boolean'],
+        ]);
+
+        $userId   = (int) $data['user_id'];
+        $isTyping = (bool) $data['isTyping'];
+
+        event(new UserTyping($dmId, $userId, $isTyping));
+
+        return response()->json(['ok' => true]);
     }
 
 }

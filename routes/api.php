@@ -45,6 +45,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/user/{userId}/other', 'dms_other_user');
             Route::delete('/{dm}', 'destroy')->middleware(isAdmin::class);
             Route::get('/entre/{userId1}/{userId2}', 'getDmEntreUsers');
+            Route::post('/dm/{dm}/typing', 'typing');
         });
 
     Route::prefix('user')
