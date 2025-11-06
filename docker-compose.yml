@@ -28,6 +28,8 @@ services:
         depends_on:
             - mysql
             - redis
+        networks:
+            - harmony-net
 
     nginx:
         build:
@@ -35,10 +37,15 @@ services:
             dockerfile: Dockerfile
         image: harmony-api-nginx
         ports:
-            -   "8081:81"
-            -   "8443:443"
+            - "80:80"
+            - "8443:443"
+        volumes:
+            - /etc/letsencrypt:/etc/letsencrypt:ro
         depends_on:
             - app
+        networks:
+            - harmony-net
+
 
     mysql:
         image: mysql:8.0
@@ -52,6 +59,8 @@ services:
             MYSQL_PASSWORD: password
         volumes:
             - mysql-data:/var/lib/mysql
+        networks:
+            - harmony-net
 
     redis:
         image: redis:alpine
@@ -60,6 +69,8 @@ services:
             - "6379:6379"
         volumes:
             - redis-data:/data
+        networks:
+            - harmony-net
 
     reverb:
         image: laravel-app
@@ -80,7 +91,13 @@ services:
             - redis
         volumes:
             - .:/var/www
+        networks:
+            - harmony-net
 
 volumes:
     mysql-data:
     redis-data:
+
+networks:
+    harmony-net:
+        driver: bridge
