@@ -141,32 +141,19 @@ class DmController extends Controller
         $data = $request->validate([
             'user_id'  => ['required', 'integer'],
             'isTyping' => ['required', 'boolean'],
-            'dm_id'    => ['required', 'integer'],
+            'channel'  => ['required', 'string'],
         ]);
 
         $userId   = $data['user_id'];
         $isTyping = $data['isTyping'];
-        $dmId     = $data['dm_id'];
-
-        // vérifier que le user appartient bien à ce DM
-        $dm = Dm::where('id', $dmId)
-            ->select('user_id1', 'user_id2')
-            ->first();
-
-        if (! $dm || ($userId !== (int) $dm->user_id1 && $userId !== (int) $dm->user_id2)) {
-            return response()->json(['error' => 'Forbidden'], 403);
-        }
-
+        $channel  = $data['channel'];
 
         $payload = json_encode([
-            'id'       => now()->getTimestampMs(),
-            'dm_id'    => $dmId,
             'user_id'  => $userId,
             'isTyping' => $isTyping,
-            'estMessage' => false,   // pour que le bridge ne le prenne pas pour un message normal
+            'channel' => $channel,
+            'type'     => $request->type
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-
-        $channel = "dm.{$dmId}";
 
         try {
             Redis::publish($channel, $payload);

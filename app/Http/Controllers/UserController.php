@@ -146,7 +146,7 @@ class UserController extends Controller
             "user_id" => $request->user_id,
             "estPresent" => $request->estPresent,
             "channel" => $request->channel,
-            "estMessage" => $request->estMessage,
+            'type'     => $request->type,
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {

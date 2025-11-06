@@ -11,21 +11,17 @@ class UserTyping implements ShouldBroadcastNow
 {
     use Dispatchable, SerializesModels;
 
-    public int $dmId;
-    public int $userId;
-    public bool $isTyping;
+    public array $payload;
 
-    public function __construct(int $dmId, int $userId, bool $isTyping)
+    public function __construct(array $payload)
     {
-        $this->dmId     = $dmId;
-        $this->userId   = $userId;
-        $this->isTyping = $isTyping;
+        $this->payload = $payload;
     }
 
     public function broadcastOn(): Channel
     {
         // même channel que les messages : dm.{id}
-        return new Channel("dm.{$this->dmId}");
+        return new Channel("dm.{$this->payload['channel']}");
     }
 
     public function broadcastAs(): string
@@ -35,10 +31,6 @@ class UserTyping implements ShouldBroadcastNow
 
     public function broadcastWith(): array
     {
-        return [
-            'dm_id'    => $this->dmId,
-            'user_id'  => $this->userId,
-            'isTyping' => $this->isTyping,
-        ];
+        return ['message' => $this->payload,];
     }
 }
