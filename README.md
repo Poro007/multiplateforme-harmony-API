@@ -70,7 +70,22 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 ## AVEC EXPO NEW :
 ![img_2.png](img_2.png)
 
+## PLAN DE SAUVEGARDE
+Le plan de sauvegarde mis en place est entièrement automatisé sur DigitalOcean.
 
+Ce qui est sauvegardé :
+- Snapshots
+- Base de données
+- La VM complète
+
+## RENOUVELLEMENT CERTIFICATS
+Le renouvellement automatique du certificat est assuré avec Certbot. Certbot fait des 
+vérications régulières afin de s'assurer de la validité des certificats et fait le 
+renouvellement automatiquement avant la date de leur expiration.
+
+Commandes utiles:
+- Si les configurations doivent être changées : `sudo certbot --nginx`
+- Pour valider que le renouvellement se fait : `sudo certbot renew --dry-run`
 
 ## AUTEURS
 
