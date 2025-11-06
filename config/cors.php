@@ -39,7 +39,7 @@ return [
     |
     */
 
-    'allowed_origins' => ['https://definitelynotharmony.dev'],
+    'allowed_origins' => ['*'],
 
     /*
     |--------------------------------------------------------------------------
@@ -102,6 +102,6 @@ return [
     |
     */
 
-    'supports_credentials' => true,
+    'supports_credentials' => false,
 
 ];

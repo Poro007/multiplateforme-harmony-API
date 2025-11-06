@@ -29,7 +29,9 @@ services:
             - mysql
             - redis
         networks:
-            - harmony-net
+          harmony-net:
+            aliases:
+              - app
 
     nginx:
         build:
@@ -38,9 +40,10 @@ services:
         image: harmony-api-nginx
         ports:
             - "80:80"
-            - "8443:443"
+            - "443:443"
 
         volumes:
+            - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
             - /etc/letsencrypt:/etc/letsencrypt:ro
         depends_on:
             - app
