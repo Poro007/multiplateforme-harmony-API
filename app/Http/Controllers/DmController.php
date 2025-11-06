@@ -9,6 +9,8 @@ use App\Http\Resources\UserCollection;
 use App\Models\Dm;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Redis;
 
 class DmController extends Controller
 {
@@ -134,19 +136,51 @@ class DmController extends Controller
         return new DmResource($dm);
     }
 
-    public function typing(Request $request, int $dmId)
+    public function typing(Request $request)
     {
         $data = $request->validate([
             'user_id'  => ['required', 'integer'],
             'isTyping' => ['required', 'boolean'],
+            'dm_id'    => ['required', 'integer'],
         ]);
 
-        $userId   = (int) $data['user_id'];
-        $isTyping = (bool) $data['isTyping'];
+        $userId   = $data['user_id'];
+        $isTyping = $data['isTyping'];
+        $dmId     = $data['dm_id'];
 
-        event(new UserTyping($dmId, $userId, $isTyping));
+        // vérifier que le user appartient bien à ce DM
+        $dm = Dm::where('id', $dmId)
+            ->select('user_id1', 'user_id2')
+            ->first();
 
-        return response()->json(['ok' => true]);
+        if (! $dm || ($userId !== (int) $dm->user_id1 && $userId !== (int) $dm->user_id2)) {
+            return response()->json(['error' => 'Forbidden'], 403);
+        }
+
+
+        $payload = json_encode([
+            'id'       => now()->getTimestampMs(),
+            'dm_id'    => $dmId,
+            'user_id'  => $userId,
+            'isTyping' => $isTyping,
+            'estMessage' => false,   // pour que le bridge ne le prenne pas pour un message normal
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        $channel = "dm.{$dmId}";
+
+        try {
+            Redis::publish($channel, $payload);
+            Log::info('[API] Typing publish ok', ['channel' => $channel, 'user_id' => $userId, 'isTyping' => $isTyping]);
+
+            return response()->json(['ok' => true]);
+        } catch (\Throwable $e) {
+            Log::error('[API] Typing publish failed', [
+                'channel' => $channel,
+                'user_id' => $userId,
+                'err'     => $e->getMessage(),
+            ]);
+            return response()->json(['error' => 'Redis publish failed'], 500);
+        }
     }
 
 }
