@@ -27,7 +27,9 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 2. Ouvrir le projet dans un IDE (ex: VSCode, PHPStorm, ECT)
 3. Ouvrir un terminal dans l'IDE et faire un `npm install`
 4. Copier le fichier d’environnement et le configurer (.env). (prendre celui dans le env.exemple)
-5. Ouvrir un terminal wsl et installer les dépendances avec `composer install`
+5. Ouvrir un terminal wsl et installer les dépendances avec `docker run --rm \-u "$(id -u):$(id -g)" \-v "$(pwd):/var/www/html" \-w /var/www/html \
+laravelsail/php84-composer:latest \
+composer install --ignore-platform-reqs`
 6. Démarrer Docker.
 7. Démarrer les conteneurs Docker dans wsl avec `sail up -d` ou `./vendor/bin/sail up -d --build`
 8. faire la commande : `docker compose exec app php artisan migrate`
