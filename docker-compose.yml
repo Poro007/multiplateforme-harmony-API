@@ -31,8 +31,8 @@ services:
 
     nginx:
         build:
-            context: .
-            dockerfile: nginx/Dockerfile
+            context: ./nginx
+            dockerfile: Dockerfile
         image: harmony-api-nginx
         ports:
             -   "8081:81"
