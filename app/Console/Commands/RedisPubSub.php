@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Events\PresenceEnvoye;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
@@ -25,8 +26,8 @@ class RedisPubSub extends Command
 
         while (true) {
             try {
-                Redis::connection('pubsub')->psubscribe($patterns, function ($channel, $message) {
-                    $this->handleMessage($message, $channel);
+                Redis::connection('pubsub')->psubscribe($patterns, function ($message, $channel) {
+                    $this->handleMessage($channel, $message);
                 });
             } catch (\Throwable $e) {
                 $this->error('PubSub dropped: '.$e->getMessage());
@@ -47,7 +48,16 @@ class RedisPubSub extends Command
             $this->info("REBROADCAST {$channel} -> id=".($msg['id'] ?? 'n/a')." | {$preview}...");
             Log::info('[Bridge:SUB] Rebroadcast', ['channel'=>$channel, 'id'=>$msg['id'] ?? null]);
 
-            event(new MessageEnvoye($msg));
+            $hasDmKey    = array_key_exists('dm_id', $msg);
+            $hasSalonKey = array_key_exists('salon_id', $msg);
+
+            if ($hasDmKey || $hasSalonKey) {
+                event(new MessageEnvoye($msg));
+                return;
+            }
+
+            event(new PresenceEnvoye($msg));
+
 
         } catch (\Throwable $e) {
             $this->warn('Handler error: '.$e->getMessage());
