@@ -19,6 +19,7 @@ return new class extends Migration
             $table->boolean('is_admin')->default(false);
             $table->string('language')->default('fr');
             $table->boolean('get_notifications')->default(true);
+            $table->boolean('estOnline')->default(false);
             $table->rememberToken();
             $table->timestamps();
         });

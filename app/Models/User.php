@@ -17,6 +17,7 @@ class User extends Authenticatable
         'is_admin',
         'language',
         'get_notifications',
+        'estOnline',
     ];
 
     protected $casts = [
