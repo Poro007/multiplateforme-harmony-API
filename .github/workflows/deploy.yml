@@ -1,0 +1,29 @@
+name: Deploy sur le server
+
+on:
+  push:
+    branches:
+      - main-1.1.0
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-app:
+    runs-on: ubuntu-latest
+    environment: elsecret
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+        with:
+          ref: main-1.1.0
+          token: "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"
+
+      - name: Deploy the app
+        uses: digitalocean/action-doctl@v2
+        with:
+          token: "dop_v1_289e0a450713bc545c5ce48613ba2677e7d29e4edc9e866d3de2cacf52344a7c"
+
+
