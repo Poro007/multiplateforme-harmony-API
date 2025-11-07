@@ -1,12 +1,10 @@
 # Harmony API
 
 ## OBJECTIF
-
 Cette API alimente l’application de chat Harmony, avec des endpoints pour la gestion des utilisateurs, des messages, 
 des fonctionnalités temps réel et permet d'avoir de la persistance de données sans utiliser des sessions.
 
 ## STACK TECHNIQUE
-
 - PHP 8.2+
 - Laravel 12
 - MySQL
@@ -16,17 +14,15 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 - Docker (pour le développement local)
 
 ## PRÉREQUIS
-
 - Docker & Docker Compose
 - Composer
 - Git
 
-## INSTALLATION
-
+## INSTALLATION LOCALE
 1. Cloner le dépôt : https://github.com/Poro007/multiplateforme-harmony-API.git
 2. Ouvrir le projet dans un IDE (ex: VSCode, PHPStorm, ECT)
 3. Ouvrir un terminal dans l'IDE et faire un `npm install`
-4. Copier le fichier d’environnement et le configurer (.env). (prendre celui dans le env.exemple)
+4. Copier le fichier d’environnement et le configurer (.env). (prendre celui dans le .env.exemple)
 5. Ouvrir un terminal wsl et installer les dépendances avec `docker run --rm \-u "$(id -u):$(id -g)" \-v "$(pwd):/var/www/html" \-w /var/www/html \
 laravelsail/php84-composer:latest \
 composer install --ignore-platform-reqs`
@@ -38,8 +34,7 @@ composer install --ignore-platform-reqs`
 
 
 ## UTILISATION
-
-- L’API est disponible sur `http://localhost:8000/api`.
+- L’API est disponible sur `https://definitelynotharmony.dev/api`.
 - L’authentification se fait via Laravel Sanctum.
 - Endpoints principaux :
     - `GET /api/salons` — Liste des salons
@@ -52,16 +47,18 @@ composer install --ignore-platform-reqs`
  - Les tests sont fait avec postman surtout. Par la suite, ils sont fait directement avec le client.
 
 ## LIMITATIONS & AMÉLIORATIONS FUTURES
-
 - Certains endpoints sont lents : optimisation prévue.
 - Ajouter des tests unitaires et d’intégration (maybe).
-- déploiment sera a faire un jour.
 
 ## UML
 ![img_4.png](img_4.png)
 
-## AUTEURS
+## DETTE TECHNIQUE
+- La présence n'est pas fonctionnelle → Maintenant fonctionnelle
+- Redis n'est pas fonctionnel à 100% (Crash après un certain temps)
+- L'affichage de "Est en train d'écrire..." n'est pas implémentée
 
+## AUTEURS
 - Eddi Rousseau
 - Alex Heroux
 - Maxime Nobert
