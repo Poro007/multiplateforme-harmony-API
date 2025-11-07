@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Events\PresenceEnvoye;
+use App\Events\UserTyping;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redis;
@@ -48,15 +49,24 @@ class RedisPubSub extends Command
             $this->info("REBROADCAST {$channel} -> id=".($msg['id'] ?? 'n/a')." | {$preview}...");
             Log::info('[Bridge:SUB] Rebroadcast', ['channel'=>$channel, 'id'=>$msg['id'] ?? null]);
 
-            $hasDmKey    = array_key_exists('dm_id', $msg);
-            $hasSalonKey = array_key_exists('salon_id', $msg);
+            $type = $msg['type'] ?? null;
 
-            if ($hasDmKey || $hasSalonKey) {
-                event(new MessageEnvoye($msg));
-                return;
+            switch ($type) {
+                case 'message':
+                    event(new MessageEnvoye($msg));
+                    return;
+
+                case 'presence':
+                    event(new PresenceEnvoye($msg));
+                    return;
+
+                case 'typing':
+                    event(new UserTyping($msg));
+                    return;
+
+                default:
+                    return;
             }
-
-            event(new PresenceEnvoye($msg));
 
 
         } catch (\Throwable $e) {

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\UserTyping;
 use App\Http\Resources\DmCollection;
 use App\Http\Resources\DmResource;
 use App\Http\Resources\UserCollection;
 use App\Models\Dm;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Redis;
 
 class DmController extends Controller
 {
@@ -131,6 +134,40 @@ class DmController extends Controller
             ->first();
 
         return new DmResource($dm);
+    }
+
+    public function typing(Request $request)
+    {
+        $data = $request->validate([
+            'user_id'  => ['required', 'integer'],
+            'isTyping' => ['required', 'boolean'],
+            'channel'  => ['required', 'string'],
+        ]);
+
+        $userId   = $data['user_id'];
+        $isTyping = $data['isTyping'];
+        $channel  = $data['channel'];
+
+        $payload = json_encode([
+            'user_id'  => $userId,
+            'isTyping' => $isTyping,
+            'channel' => $channel,
+            'type'     => "typing"
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        try {
+            Redis::publish($channel, $payload);
+            Log::info('[API] Typing publish ok', ['channel' => $channel, 'user_id' => $userId, 'isTyping' => $isTyping]);
+
+            return response()->json(['ok' => true]);
+        } catch (\Throwable $e) {
+            Log::error('[API] Typing publish failed', [
+                'channel' => $channel,
+                'user_id' => $userId,
+                'err'     => $e->getMessage(),
+            ]);
+            return response()->json(['error' => 'Redis publish failed'], 500);
+        }
     }
 
 }
