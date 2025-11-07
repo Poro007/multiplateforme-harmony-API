@@ -152,7 +152,7 @@ class DmController extends Controller
             'user_id'  => $userId,
             'isTyping' => $isTyping,
             'channel' => $channel,
-            'type'     => $request->type
+            'type'     => "typing"
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {

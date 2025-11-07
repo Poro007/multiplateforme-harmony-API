@@ -21,7 +21,7 @@ class UserTyping implements ShouldBroadcastNow
     public function broadcastOn(): Channel
     {
         // même channel que les messages : dm.{id}
-        return new Channel("dm.{$this->payload['channel']}");
+        return new Channel($this->payload['channel']);
     }
 
     public function broadcastAs(): string
@@ -31,6 +31,6 @@ class UserTyping implements ShouldBroadcastNow
 
     public function broadcastWith(): array
     {
-        return ['message' => $this->payload,];
+        return $this->payload;
     }
 }

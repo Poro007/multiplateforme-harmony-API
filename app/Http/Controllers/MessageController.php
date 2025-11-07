@@ -43,7 +43,7 @@ class MessageController extends Controller
             'salon_id' => $msg->salon_id,
             'user_id'  => $msg->user_id,
             'contenu'  => $msg->contenu,
-            'type'     => $request->type,
+            'type'     => "message",
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {
