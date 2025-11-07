@@ -1,0 +1,33 @@
+name: start-docker.yml
+on:
+  push:
+    branches:
+      - main-1.1.0
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  start-docker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          docker run --rm \
+            -u "$(id -u):$(id -g)" \
+            -v "$(pwd):/var/www/html" \
+            -w /var/www/html \
+            laravelsail/php84-composer:latest \
+            composer install --ignore-platform-reqs
+
+      - name: Start Docker containers
+        run: |
+          docker compose build --no-cache
+          docker compose restart
+          docker compose up -d --build
+          docker compose exec -d app php artisan bridge:sub dm.* salon.*
+
