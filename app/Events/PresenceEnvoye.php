@@ -31,6 +31,6 @@ class PresenceEnvoye implements ShouldBroadcastNow
 
     public function broadcastWith(): array
     {
-        return ['message' => $this->payload];
+        return $this->payload;
     }
 }

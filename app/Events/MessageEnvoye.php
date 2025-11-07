@@ -34,6 +34,6 @@ class MessageEnvoye implements ShouldBroadcastNow
 
     public function broadcastWith(): array
     {
-        return ['message' => $this->message];
+        return $this->message;
     }
 }
