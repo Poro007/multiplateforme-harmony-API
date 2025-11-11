@@ -33,8 +33,9 @@ class RedisPubSub extends Command
             } catch (\Throwable $e) {
                 $this->error('PubSub dropped: '.$e->getMessage());
                 Log::error('[Bridge:SUB] dropped', ['err' => $e->getMessage()]);
-                sleep(1);
+
             }
+            sleep(1);
         }
     }
 
