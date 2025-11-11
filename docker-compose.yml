@@ -29,9 +29,9 @@ services:
             - mysql
             - redis
         networks:
-          harmony-net:
-            aliases:
-              - app
+            harmony-net:
+                aliases:
+                    - app
 
     nginx:
         build:
@@ -49,7 +49,6 @@ services:
             - app
         networks:
             - harmony-net
-
 
     mysql:
         image: mysql:8.0
@@ -95,6 +94,25 @@ services:
             - redis
         volumes:
             - .:/var/www
+        networks:
+            - harmony-net
+
+    bridge:
+        image: laravel-app
+        container_name: laravel-bridge
+        working_dir: /var/www
+        command: [ "sh", "-c", "sleep 2 && php artisan bridge:sub dm.* salon.* presence.*" ]
+        environment:
+            APP_ENV: local
+            REDIS_CLIENT: phpredis
+            REDIS_HOST: redis
+            REDIS_PORT: 6379
+            BROADCAST_DRIVER: reverb
+        depends_on:
+            - redis
+        volumes:
+            - .:/var/www
+        restart: unless-stopped
         networks:
             - harmony-net
 
