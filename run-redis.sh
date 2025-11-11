@@ -11,7 +11,7 @@ while true; do
 
   # Si redis-cli est dispo, on ping avant de lancer artisan
   if command -v redis-cli >/dev/null 2>&1; then
-    if redis-cli -h redis -p 6379 PING >/dev/null 2>&1; then
+    if redis-cli -h 127.0.0.1 -p 6379 PING >/dev/null 2>&1; then
       echo "[BRIDGE] Redis OK ✅"
     else
       echo "[BRIDGE] Redis injoignable ❌ - nouvel essai dans 5s..."
