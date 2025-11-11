@@ -4,6 +4,9 @@ set -euo pipefail
 PATTERNS=("dm.*" "salon.*" "presence.*")
 
 while true; do
+  echo "[BRIDGE] Lancement: php artisan bridge:sub ${PATTERNS[*]}"
+  php artisan bridge:sub "${PATTERNS[@]}"
+
   echo "[BRIDGE] Vérification de Redis..."
 
   # Si redis-cli est dispo, on ping avant de lancer artisan
