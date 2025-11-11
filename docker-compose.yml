@@ -79,7 +79,16 @@ services:
         image: laravel-app
         container_name: laravel-reverb
         working_dir: /var/www
-        command: [ "sh", "-c", "sleep 2 && php artisan reverb:start --host=0.0.0.0 --port=8080" ]
+        command: [
+            "sh", "-c",
+            "echo 'Waiting for Redis...' && \
+             until redis-cli -h redis -p 6379 ping >/dev/null 2>&1; do \
+               echo 'Redis not ready, retry in 1s...'; \
+               sleep 1; \
+             done && \
+             echo 'Redis is UP, starting bridge...' && \
+             php artisan bridge:sub dm.* salon.* presence.*"
+        ]
         environment:
             REDIS_CLIENT: phpredis
             REDIS_HOST: redis
@@ -101,7 +110,7 @@ services:
         image: laravel-app
         container_name: laravel-bridge
         working_dir: /var/www
-        command: [ "sh", "-c", "sleep 2 && php artisan bridge:sub dm.* salon.* presence.*" ]
+        command: [ "sh", "-c", "sleep 2 && php artisan bridge:sub dm.* salon.*" ]
         environment:
             APP_ENV: local
             REDIS_CLIENT: phpredis
