@@ -97,25 +97,6 @@ services:
         networks:
             - harmony-net
 
-    bridge:
-        image: laravel-app
-        container_name: laravel-bridge
-        working_dir: /var/www
-        command: [ "sh", "-c", "sleep 2 && php artisan bridge:sub dm.* salon.*" ]
-        environment:
-            APP_ENV: local
-            REDIS_CLIENT: phpredis
-            REDIS_HOST: redis
-            REDIS_PORT: 6379
-            BROADCAST_DRIVER: reverb
-        depends_on:
-            - redis
-        volumes:
-            - .:/var/www
-        restart: unless-stopped
-        networks:
-            - harmony-net
-
 volumes:
     mysql-data:
     redis-data:
