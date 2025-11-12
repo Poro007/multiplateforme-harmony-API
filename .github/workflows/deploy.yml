@@ -15,15 +15,26 @@ jobs:
     environment: elsecret
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v3
+      - name: Deploy to DigitalOcean Droplet
+        uses: appleboy/ssh-action@master
         with:
-          ref: main-1.1.0
-          token: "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"
-
-      - name: Deploy the app
-        uses: digitalocean/action-doctl@v2
-        with:
-          token: "dop_v1_289e0a450713bc545c5ce48613ba2677e7d29e4edc9e866d3de2cacf52344a7c"
-
-
+          host: "143.110.222.126"
+          username: "root"
+          key: |
+            -----BEGIN OPENSSH PRIVATE KEY-----
+            b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+            QyNTUxOQAAACC57nfDxAeE+6OCmV+0qLxQi4rmYoUg++SfUb5uieIqKgAAAKC1eJjwtXiY
+            8AAAAAtzc2gtZWQyNTUxOQAAACC57nfDxAeE+6OCmV+0qLxQi4rmYoUg++SfUb5uieIqKg
+            AAAEC7AcRgq/hwPH0ZWYHep0+gH6U0Zzsd4tCMzOb3MHDMzLnud8PEB4T7o4KZX7SovFCL
+            iuZihSD75J9Rvm6J4ioqAAAAF2VkZGlyb3Vzc2VhdUBob3RtYWlsLmNhAQIDBAUG
+            -----END OPENSSH PRIVATE KEY-----
+          script: |
+            cd realServer
+            cd multiplateforme-harmony-API
+            set -e
+            git config --global credential.helper store
+            git config --global url.https://x-access-token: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@github.com/.insteadOf https://github.com/
+            git pull origin main-1.1.0
+            docker run --rm -u "$(id -u):$(id -g)" -v "$(pwd):/var/www/html" -w /var/www/html laravelsail/php84-composer:latest composer install --ignore-platform-reqs
+            docker compose build --no-cache
+            docker compose up -d
