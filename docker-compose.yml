@@ -29,9 +29,9 @@ services:
             - mysql
             - redis
         networks:
-          harmony-net:
-            aliases:
-              - app
+            harmony-net:
+                aliases:
+                    - app
 
     nginx:
         build:
@@ -50,7 +50,6 @@ services:
         networks:
             - harmony-net
 
-
     mysql:
         image: mysql:8.0
         container_name: laravel-mysql
@@ -65,7 +64,6 @@ services:
             - mysql-data:/var/lib/mysql
         networks:
             - harmony-net
-
     redis:
         image: redis:alpine
         container_name: laravel-redis
@@ -73,6 +71,14 @@ services:
             - "6379:6379"
         volumes:
             - redis-data:/data
+        networks:
+            - harmony-net
+    bridge:
+        image: laravel-app
+        container_name: laravel-bridge
+        volumes:
+            - .:/var/www
+        command: ["sh","-lc","php artisan bridge:sub dm.* salon.*"]
         networks:
             - harmony-net
 
