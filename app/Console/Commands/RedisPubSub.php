@@ -65,6 +65,9 @@ class RedisPubSub extends Command
                 case 'typing':
                     event(new UserTyping($msg));
                     return;
+                case 'heartbeat':
+                    Log::info('[Bridge:SUB] heartbeat', ['channel'=>$channel]);
+                    return;
                 default:
                     return;
             }

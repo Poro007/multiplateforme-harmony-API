@@ -95,7 +95,9 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 Route::get('/heartbeat', function () {
-    Redis::publish('heartbeat.1');
+    Redis::publish('heartbeat.1', json_encode([
+        'type' => 'heartbeat',
+    ]));
 });
 
 // essaye de faire fonctionner le broadcast
