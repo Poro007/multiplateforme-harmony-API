@@ -78,7 +78,7 @@ services:
         container_name: laravel-bridge
         volumes:
             - .:/var/www
-        command: ["sh","-lc","php artisan bridge:sub dm.* salon.*"]
+        command: ["sh","-lc","php artisan bridge:sub dm.* salon.* heartbeat.*"]
         networks:
             - harmony-net
 
