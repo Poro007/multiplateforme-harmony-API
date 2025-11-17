@@ -1,4 +1,9 @@
 FROM php:8.2-cli
+
+# Script Redis
+COPY run-redis.sh /run-redis.sh
+RUN chmod +x /run-redis.sh
+
 WORKDIR /var/www
 
 # Dépendances OS + extensions PHP nécessaires

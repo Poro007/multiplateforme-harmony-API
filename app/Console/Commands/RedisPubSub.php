@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Events\Heartbeat;
 use App\Events\PresenceEnvoye;
 use App\Events\UserTyping;
 use Illuminate\Console\Command;
@@ -64,7 +65,9 @@ class RedisPubSub extends Command
                 case 'typing':
                     event(new UserTyping($msg));
                     return;
-
+                case 'heartbeat':
+                    //event(new Heartbeat($msg));
+                    return;
                 default:
                     return;
             }
