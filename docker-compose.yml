@@ -78,7 +78,21 @@ services:
         container_name: laravel-bridge
         volumes:
             - .:/var/www
-        command: ["sh","-lc","php artisan bridge:sub dm.* salon.*"]
+        command: ["sh","-lc","php artisan bridge:sub dm.* salon.* heartbeat.*"]
+        networks:
+            - harmony-net
+    heartbeat:
+        image: python:3.12
+        container_name: laravel-heartbeat
+        working_dir: /app
+        volumes:
+          - .:/app
+        command: ["sh", "-lc", "pip install requests && python run-redis.py"]
+        depends_on:
+            - redis
+            - app
+            - reverb
+            - bridge
         networks:
             - harmony-net
 
