@@ -44,6 +44,7 @@ class MessageController extends Controller
             'user_id'  => $msg->user_id,
             'contenu'  => $msg->contenu,
             'type'     => "message",
+	    'date'     => $msg->date
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {

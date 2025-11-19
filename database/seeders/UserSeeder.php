@@ -17,45 +17,45 @@ class UserSeeder extends Seeder
         DB::table('users')->insert([
             [
                 'name' => 'Eddi',
-                'password' => Hash::make('1234'),
+                'password' => Hash::make('Eddi1234'),
                 'light_mode' => true,
                 'is_admin' => true,
                 'language' => 'fr',
             ],
             [
                 'name' => 'Admin',
-                'password' => Hash::make('admin'),
+                'password' => Hash::make('Admin1234'),
                 'light_mode' => true,
                 'is_admin' => true,
                 'language' => 'fr',
             ],
             [
                 'name' => 'User',
-                'password' => Hash::make('user'),
+                'password' => Hash::make('User1234'),
                 'light_mode' => true,
                 'is_admin' => false,
                 'language' => 'fr',
             ],
             [
                 'name' => 'Dark User',
-                'password' => Hash::make('darkuser'),
+                'password' => Hash::make('Darkuser1234'),
                 'light_mode' => false,
                 'is_admin' => false,
                 'language' => 'fr',
             ],
             [
                 'name' => 'English User',
-                'password' => Hash::make('englishuser'),
+                'password' => Hash::make('Englishuser1234'),
                 'light_mode' => true,
                 'is_admin' => false,
                 'language' => 'en',
             ],
             [
                 'name' => 'dumdum',
-                'password' => Hash::make('dumdum'),
+                'password' => Hash::make('Dumdum1234'),
                 'light_mode' => true,
                 'is_admin' => false,
-                'language' => 'es',
+                'language' => 'en',
             ]
         ]);
     }

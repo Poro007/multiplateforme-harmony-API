@@ -9,6 +9,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Middleware\isAdmin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Redis;
 
 Route::prefix('user')
     ->controller(UserController::class)
@@ -91,7 +92,12 @@ Route::middleware('auth:sanctum')->group(function () {
             // get les salons public dont un certain user fait partis
             Route::get('/public/notMembers/{user}', 'getSalonsPublicUserNotMember');
         });
+});
 
+Route::get('/heartbeat', function () {
+    Redis::publish('heartbeat.1', json_encode([
+        'type' => 'heartbeat',
+    ]));
 });
 
 // essaye de faire fonctionner le broadcast
