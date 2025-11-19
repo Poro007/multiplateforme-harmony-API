@@ -58,7 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/{user}', 'show');
             Route::put('/{user}/setDarkMode', 'setDarkMode');
             Route::put('/{user}/setLanguage', 'setLanguage');
-            Route::patch('/{user}/presence', 'presence');
+            Route::post('/{user}/presence', 'presence');
         });
 
 
