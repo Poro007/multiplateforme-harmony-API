@@ -6,6 +6,7 @@ use App\Http\Resources\UserCollection;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Models\Dm;
+use App\Models\salon_members;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -153,8 +154,10 @@ class UserController extends Controller
             ->pluck('id')
             ->all();
     
-        // Tous les salons du user (via pivot)
-        $salonIds = $user->salons()->pluck('salons.id')->all();
+        // Tous les salons du user 
+        $salonIds = salon_members::where('user_id', $request->user_id)
+		->pluck('salon_id')
+		->all();
     
         $channels = [];
     
@@ -175,7 +178,14 @@ class UserController extends Controller
 
     
         foreach ($channels as $channel) {
-            Redis::publish($channel, $payload);
+            $payload = json_encode([
+		"user_id" => $request->user_id,
+		"estPresent" => $request->estPresent,
+		"type" => "presence",
+		"channel" => $channel,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+	    Redis::publish($channel, $payload);
         }
     
         return response()->json([
