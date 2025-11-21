@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Events\Heartbeat;
 use App\Events\PresenceEnvoye;
 use App\Events\UserTyping;
 use Illuminate\Console\Command;
@@ -13,9 +14,9 @@ class RedisPubSub extends Command
 {
     /**
      * USAGE (patterns uniquement):
-     *   php artisan bridge:sub dm.* salon.*
+     *   php artisan bridge:sub dm.* salon.* heartbeat.*
      */
-    protected $signature   = 'bridge:sub {patterns* : Redis channel patterns (ex: dm.* salon.*)}';
+    protected $signature   = 'bridge:sub {patterns* : Redis channel patterns (ex: dm.* salon.* heartbeat.*)}';
     protected $description = 'PSUBSCRIBE to Redis patterns and re-broadcast to Reverb (no SUBSCRIBE, no wildcard detection)';
 
     public function handle(): int
@@ -33,8 +34,9 @@ class RedisPubSub extends Command
             } catch (\Throwable $e) {
                 $this->error('PubSub dropped: '.$e->getMessage());
                 Log::error('[Bridge:SUB] dropped', ['err' => $e->getMessage()]);
-                sleep(1);
+
             }
+            sleep(1);
         }
     }
 
@@ -63,7 +65,9 @@ class RedisPubSub extends Command
                 case 'typing':
                     event(new UserTyping($msg));
                     return;
-
+                case 'heartbeat':
+                    Log::info('[Bridge:SUB] heartbeat', ['channel'=>$channel]);
+                    return;
                 default:
                     return;
             }
