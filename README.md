@@ -53,9 +53,6 @@ composer install --ignore-platform-reqs`
 ![img_4.png](img_4.png)
 
 ## DETTE TECHNIQUE
-- La présence n'est pas fonctionnelle → Maintenant fonctionnelle
-- Redis n'est pas fonctionnel à 100% (Crash après un certain temps)
-- L'affichage de "Est en train d'écrire..." n'est pas implémentée
 
 ## AUTEURS
 - Eddi Rousseau
