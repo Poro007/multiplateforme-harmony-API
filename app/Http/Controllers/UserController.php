@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Resources\UserCollection;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Models\Dm;
+use App\Models\salon_members;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -136,31 +138,60 @@ class UserController extends Controller
 
     public function presence(Request $request)
     {
+        $data = $request->validate([
+            'estPresent' => ['required', 'boolean'],
+        ]);
+
         $user = User::where('id', $request->user_id)->first();
         $user->update([
             'estOnline' => $request->estPresent,
         ]);
-
+    
+        // Tous les DMs du user
+        $dmIds = Dm::query()
+            ->where('user_id1', $request->user_id)
+            ->orWhere('user_id2', $request->user_id)
+            ->pluck('id')
+            ->all();
+    
+        // Tous les salons du user 
+        $salonIds = salon_members::where('user_id', $request->user_id)
+		->pluck('salon_id')
+		->all();
+    
+        $channels = [];
+    
+        foreach ($dmIds as $dmId) {
+            $channels[] = "dm.$dmId";
+        }
+        foreach ($salonIds as $sid) {
+            $channels[] = "salon.$sid";
+        }
+    
+        $channels = array_values(array_unique($channels));
+    
         $payload = json_encode([
-            "id" => $request->id,
             "user_id" => $request->user_id,
             "estPresent" => $request->estPresent,
-            "channel" => $request->channel,
             'type'     => "presence",
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-        try {
-            Redis::publish($request->channel, $payload);
+    
+        foreach ($channels as $channel) {
+            $payload = json_encode([
+		"user_id" => $request->user_id,
+		"estPresent" => $request->estPresent,
+		"type" => "presence",
+		"channel" => $channel,
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
-            Log::info('[API] Redis publish ok', ['channel' => "$request->channel", 'id' => $request->user_id]);
-        } catch (\Throwable $e) {
-            Log::error('[API] Redis publish failed', [
-                'channel' => $request->channel,
-                'id'      => $request->user_id,
-                'err'     => $e->getMessage(),
-            ]);
+	    Redis::publish($channel, $payload);
         }
+    
+        return response()->json([
+            'ok'       => true,
+            'channels' => $channels,
+        ]);
     }
-
 }
 
