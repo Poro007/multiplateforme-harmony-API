@@ -15,7 +15,7 @@ Route::prefix('user')
     ->controller(UserController::class)
     ->group(function () {
         // Route de connexion/génération de jeton
-        Route::post('/token', 'token'); #->middleware('throttle:login');
+        Route::post('/token', 'token')->middleware('throttle:login');
         Route::post('/', 'store');
     });
 
@@ -59,7 +59,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/{user}', 'show');
             Route::put('/{user}/setDarkMode', 'setDarkMode');
             Route::put('/{user}/setLanguage', 'setLanguage');
-            Route::patch('/{user}/presence', 'presence');
+            Route::post('/{user}/presence', 'presence');
         });
 
 
