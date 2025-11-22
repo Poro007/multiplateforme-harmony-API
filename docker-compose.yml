@@ -29,7 +29,7 @@ services:
             - mysql
             - redis
         healthcheck:
-            test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-password"]
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppassword"]
             interval: 5s
             timeout: 5s
             retries: 10
@@ -129,7 +129,7 @@ services:
         image: laravel-app
         container_name: laravel-reverb
         working_dir: /var/www
-        command: [ "sh", "-c", "sleep 2 && php artisan reverb:start --host=0.0.0.0 --port=8080" ]
+        command: [ "sh", "-c", "sleep 10 && php artisan reverb:start --host=0.0.0.0 --port=8080" ]
         environment:
             REDIS_CLIENT: phpredis
             REDIS_HOST: redis
@@ -145,7 +145,7 @@ services:
         volumes:
             - .:/var/www
         healthcheck:
-            test: [ "CMD", "curl", "-f", "http://localhost:8080" ]
+            test: [ "CMD", "curl", "-f", "http://localhost:8080/app/health" ]
             interval: 10s
             timeout: 5s
             retries: 10
