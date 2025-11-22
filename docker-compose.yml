@@ -28,6 +28,11 @@ services:
         depends_on:
             - mysql
             - redis
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-password"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
         networks:
             harmony-net:
                 aliases:
@@ -62,6 +67,11 @@ services:
             MYSQL_PASSWORD: password
         volumes:
             - mysql-data:/var/lib/mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppassword"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
         networks:
             - harmony-net
     redis:
@@ -71,6 +81,11 @@ services:
             - "6379:6379"
         volumes:
             - redis-data:/data
+        healthcheck:
+            test: [ "CMD", "redis-cli", "ping" ]
+            interval: 5s
+            timeout: 5s
+            retries: 10
         networks:
             - harmony-net
     bridge:
@@ -79,6 +94,15 @@ services:
         volumes:
             - .:/var/www
         command: ["sh","-lc","php artisan bridge:sub dm.* salon.* heartbeat.*"]
+        depends_on:
+            - app
+            - redis
+            - mysql
+        healthcheck:
+            test: ["CMD", "pgrep", "-f", "bridge:sub"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
         networks:
             - harmony-net
     heartbeat:
@@ -93,6 +117,11 @@ services:
             - app
             - reverb
             - bridge
+        healthcheck:
+            test: ["CMD", "pgrep", "-f", "run-redis.py"]
+            interval: 10s
+            timeout: 5s
+            retries: 10
         networks:
             - harmony-net
 
@@ -115,6 +144,11 @@ services:
             - redis
         volumes:
             - .:/var/www
+        healthcheck:
+            test: [ "CMD", "curl", "-f", "http://localhost:8080" ]
+            interval: 10s
+            timeout: 5s
+            retries: 10
         networks:
             - harmony-net
 
