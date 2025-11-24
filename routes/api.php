@@ -3,6 +3,7 @@
 use App\Events\HelloWorldEvent;
 use App\Http\Controllers\DmController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\PublicKeyController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
 use App\Http\Controllers\UserController;
@@ -63,6 +64,15 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
 
+    Route::prefix('keys')
+        ->controller(PublicKeyController::class)
+        ->group(function () {
+            Route::post('/', 'store');
+            Route::get('/{user_id}', 'show');
+            Route::patch('/{user_id}', 'update');
+            Route::delete('/{user_id}', 'destroy');
+        });
+
 
     Route::prefix('salons')
         ->controller(SalonController::class)
@@ -92,6 +102,7 @@ Route::middleware('auth:sanctum')->group(function () {
             // get les salons public dont un certain user fait partis
             Route::get('/public/notMembers/{user}', 'getSalonsPublicUserNotMember');
         });
+
 });
 
 Route::get('/heartbeat', function () {
