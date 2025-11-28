@@ -3,6 +3,7 @@
 use App\Events\HelloWorldEvent;
 use App\Http\Controllers\DmController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\PrivateKeyController;
 use App\Http\Controllers\PublicKeyController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
@@ -76,7 +77,7 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
     Route::prefix('privateKeys')
-        ->controller(PublicKeyController::class)
+        ->controller(PrivateKeyController::class)
         ->group(function () {
             Route::post('/', 'store');
             Route::get('/{user_id}', 'show');
