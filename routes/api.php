@@ -34,6 +34,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/{dmId}/message', 'message_dmId');
             Route::get('/{salonId}/salon/message', 'message_salonId');
             Route::delete('/{message}', 'destroy')->middleware(isAdmin::class);
+            Route::get('/{dmId}/{key}', 'message_dmId_public_key');
+            Route::post('/double', 'createDoublon');
         });
 
     Route::prefix('dms')
@@ -70,6 +72,14 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/', 'store');
             Route::get('/{user_id}', 'show');
             Route::patch('/{user_id}', 'update');
+            Route::delete('/{user_id}', 'destroy');
+        });
+
+    Route::prefix('privateKeys')
+        ->controller(PublicKeyController::class)
+        ->group(function () {
+            Route::post('/', 'store');
+            Route::get('/{user_id}', 'show');
             Route::delete('/{user_id}', 'destroy');
         });
 
