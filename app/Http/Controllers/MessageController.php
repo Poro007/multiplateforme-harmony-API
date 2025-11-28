@@ -25,6 +25,7 @@ class MessageController extends Controller
                 'salon_id'   => ['nullable','integer'],
                 'user_id'    => ['required','integer'],
                 'contenu'    => ['required','string','max:1000'],
+		'publicKey'  => ['nullable'],
             ]);
 
         $msg = Message::create([
@@ -44,7 +45,8 @@ class MessageController extends Controller
             'user_id'  => $msg->user_id,
             'contenu'  => $msg->contenu,
             'type'     => "message",
-	    'date'     => $msg->date
+	    'date'     => $msg->date,
+	    'publicKey' => $request->publicKey ?? null
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         try {
