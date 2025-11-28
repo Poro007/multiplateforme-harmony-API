@@ -23,6 +23,27 @@ class MessageSeeder extends Seeder
                 'dm_id' => null,
                 'contenu' => "Comment ca va ??",
                 'date' => now()],
-                ]);
+            ['salon_id' => null,
+                'user_id' => 3,
+                'dm_id' => 1,
+                'contenu' => "Bonjour, ceci est un test.",
+                'date' => now()],
+            ['salon_id' => null,
+                'user_id' => 1,
+                'dm_id' => 1,
+                'contenu' => "Bonjour, ceci est un test.2",
+                'date' => now()],
+            ['salon_id' => null,
+                'user_id' => 1,
+                'dm_id' => 1,
+                'contenu' => "Bonjour, ceci est un test.3",
+                'date' => now()],
+            ['salon_id' => null,
+                'user_id' => 3,
+                'dm_id' => 1,
+                'contenu' => "Bonjour, ceci est un test.",
+                'date' => now()],
+
+            ]);
     }
 }

@@ -34,6 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/{dmId}/message', 'message_dmId');
             Route::get('/{salonId}/salon/message', 'message_salonId');
             Route::delete('/{message}', 'destroy')->middleware(isAdmin::class);
+            Route::get('test/{dmId}/{userId}', 'message_dmId_user_id');
         });
 
     Route::prefix('dms')

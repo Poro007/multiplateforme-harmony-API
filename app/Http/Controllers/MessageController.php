@@ -85,10 +85,26 @@ class MessageController extends Controller
     /**
      * Show all the dms for the specified user.
      */
-    public function message_dmId($dmId): MessageCollection
+    public function message_dmId($dmId, $userId): MessageCollection
     {
         $message_dmId = Message::where('dm_id', $dmId)->get();
         return new MessageCollection($message_dmId);
+    }
+
+    /**
+     * montre tout les messages q'un user à écris dans un dm donné (avec les nouvelles clés, ca devrait
+     * être tous les messages )
+     */
+    public function message_dmId_user_id($dmId, $userId): MessageCollection
+    {
+        $message_dmId = Message::where('dm_id', $dmId)->get();
+
+        $message_to_return = $message_dmId->filter(function ($message) use ($userId) {
+            return $message->user_id == $userId;
+        });
+
+
+        return new MessageCollection($message_to_return);
     }
 
     /**
