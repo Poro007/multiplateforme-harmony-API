@@ -26,6 +26,9 @@ return new class extends Migration
                 ->onDelete('restrict');
             $table->string("contenu");
             $table->dateTime("date");
+            $table->string("public_key")
+            ->nullable()
+            ->default(null);
             $table->timestamps();
         });
     }

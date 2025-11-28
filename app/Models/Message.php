@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Message extends Model
 {
     use HasFactory;
-    protected $fillable = ['contenu', 'user_id', 'salon_id', 'date', 'dm_id' ];
+    protected $fillable = ['contenu', 'user_id', 'salon_id', 'date', 'dm_id', "public_key" ];
 
     public function dm()
     {
