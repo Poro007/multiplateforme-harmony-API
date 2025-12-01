@@ -103,7 +103,7 @@ class MessageController extends Controller
     /**
      * Show all the dms for the specified user.
      */
-    public function message_dmId($dmId, $userId): MessageCollection
+    public function message_dmId($dmId): MessageCollection
     {
         $message_dmId = Message::where('dm_id', $dmId)->get();
         return new MessageCollection($message_dmId);
