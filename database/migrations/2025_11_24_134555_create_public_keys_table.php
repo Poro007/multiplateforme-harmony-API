@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('public_keys', function (Blueprint $table) {
             $table->id();
-            $table->string('public_key');
+            $table->longText('public_key');
             $table->foreignId("user_id")->constrained("users")->onDelete('cascade');
             $table->timestamps();
         });
