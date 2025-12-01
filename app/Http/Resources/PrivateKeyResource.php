@@ -17,6 +17,7 @@ class PrivateKeyResource extends JsonResource
         return [
             'id'         => $this->id,
             'private_key' => $this->private_key,
+            'iv'        => $this->iv,
             'user_id'    => $this->user_id,
         ];
     }

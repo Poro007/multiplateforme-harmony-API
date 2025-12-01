@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StorePrivateKeyRequest;
-use App\Http\Requests\UpdatePrivateKeyRequest;
 use App\Http\Resources\PrivateKeyResource;
 use App\Models\PrivateKey;
+use Illuminate\Http\Request;
 
 class PrivateKeyController extends Controller
 {
@@ -28,10 +27,11 @@ class PrivateKeyController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StorePrivateKeyRequest $request) : PrivateKeyResource
+    public function store(Request $request) : PrivateKeyResource
     {
         $privateKey = PrivateKey::create([
             'private_key' => $request->private_key,
+            'iv' => $request->iv,
             'user_id' => $request->user_id,
         ]);
         return new PrivateKeyResource($privateKey);
@@ -57,7 +57,7 @@ class PrivateKeyController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdatePrivateKeyRequest $request, PrivateKey $privateKey)
+    public function update(Request $request, PrivateKey $privateKey)
     {
         //
     }
