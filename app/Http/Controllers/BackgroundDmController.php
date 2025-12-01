@@ -35,9 +35,9 @@ class BackgroundDmController extends Controller
         return new BackgroundDmResource($background);
     }
 
-    public function show(BackgroundDm $backgroundDm) : BackgroundDmResource
+    public function show(BackgroundDm $dmId) : BackgroundDmResource
     {
-        return new BackgroundDmResource($backgroundDm);
+        return new BackgroundDmResource($dmId);
     }
 }
 

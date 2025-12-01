@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('background_dms', function (Blueprint $table) {
             $table->id();
             $table->foreignId("dm_id")
-                ->nullable()
+                ->unique()
                 ->constrained("dms")
                 ->onDelete('restrict');
             $table->string("couleur");
