@@ -10,12 +10,15 @@ class BackgroundDmController extends Controller
 {
     public function store(Request $request) : BackgroundDmResource
     {
-        $validated = $request->validate([
+        $request->validate([
             'dm_id' => ['required', 'integer'],
             'couleur' => ['required', 'string'],
         ]);
 
-        $background = BackgroundDmResource::create($validated);
+        $background = BackgroundDm::create([
+            'dm_id' =>  $request->dm_id,
+            'couleur' =>  $request->couleur,
+        ]);
 
         return new BackgroundDmResource($background);
     }
