@@ -8,5 +8,5 @@ use Illuminate\Database\Eloquent\Model;
 class PrivateKey extends Model
 {
     use HasFactory;
-    protected $fillable = ['private_key', 'user_id'];
+    protected $fillable = ['private_key', 'iv' ,'user_id'];
 }

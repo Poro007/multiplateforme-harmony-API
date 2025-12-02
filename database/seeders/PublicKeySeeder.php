@@ -14,8 +14,6 @@ class PublicKeySeeder extends Seeder
     public function run(): void
     {
         DB::table('public_keys')->insert([
-            ['public_key' => 'dumbasskey', 'user_id' => 3],
-            ['public_key' => 'dumberkey', 'user_id' => 1],
         ]);
     }
 }
