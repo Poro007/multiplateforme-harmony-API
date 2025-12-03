@@ -8,6 +8,7 @@ use App\Http\Controllers\PrivateKeyController;
 use App\Http\Controllers\PublicKeyController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
+use App\Http\Controllers\TagController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\isAdmin;
 use Illuminate\Http\Request;
@@ -83,6 +84,16 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/', 'store');
             Route::get('/{user_id}', 'show');
             Route::delete('/{user_id}', 'destroy');
+        });
+
+    Route::prefix('tags')
+        ->controller(TagController::class)
+        ->group(function () {
+            Route::get('/', 'index');
+            Route::post('/', 'store');
+            Route::get('/{message_id}', 'show');
+            Route::put('/{message_id}', 'update');
+            Route::delete('/{message_id}', 'destroy');
         });
 
 
