@@ -19,7 +19,7 @@ class MessageSeeder extends Seeder
                 'dm_id' => 1,
                 'contenu' => "Bonjour, ceci est un test.",
                 'date' => now(),
-                'public_key' => 'dumberkey'
+                'public_key' => null
             ],
             [
                 'salon_id' => 1,
@@ -35,7 +35,7 @@ class MessageSeeder extends Seeder
                 'dm_id' => 1,
                 'contenu' => "Bonjour, ceci est un test.",
                 'date' => now(),
-                'public_key' => 'dumbasskey'
+                'public_key' => null
             ],
             [
                 'salon_id' => null,
@@ -43,7 +43,7 @@ class MessageSeeder extends Seeder
                 'dm_id' => 1,
                 'contenu' => "Bonjour, ceci est un test.2",
                 'date' => now(),
-                'public_key' => 'dumberkey'
+                'public_key' => null
             ],
             [
                 'salon_id' => null,
@@ -51,7 +51,7 @@ class MessageSeeder extends Seeder
                 'dm_id' => 1,
                 'contenu' => "Bonjour, ceci est un test.3",
                 'date' => now(),
-                'public_key' => 'dumberkey'
+                'public_key' => null
             ],
             [
                 'salon_id' => null,
@@ -59,7 +59,7 @@ class MessageSeeder extends Seeder
                 'dm_id' => 1,
                 'contenu' => "Bonjour, ceci est un test.",
                 'date' => now(),
-                'public_key' => 'dumbasskey'
+                'public_key' => null
             ],
         ]);
     }

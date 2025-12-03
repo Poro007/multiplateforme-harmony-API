@@ -24,9 +24,9 @@ return new class extends Migration
                 ->nullable()
                 ->constrained("dms")
                 ->onDelete('restrict');
-            $table->string("contenu");
+            $table->longText("contenu");
             $table->dateTime("date");
-            $table->string("public_key")
+            $table->longText("public_key")
             ->nullable()
             ->default(null);
             $table->timestamps();

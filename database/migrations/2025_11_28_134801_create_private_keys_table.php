@@ -13,7 +13,8 @@ return new class extends Migration
     {
         Schema::create('private_keys', function (Blueprint $table) {
             $table->id();
-            $table->string('private_key');
+            $table->longText('private_key');
+            $table->longText('iv');
             $table->foreignId("user_id")->constrained("users")->onDelete('cascade');
             $table->timestamps();
         });
