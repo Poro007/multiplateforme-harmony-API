@@ -41,7 +41,7 @@ class BackgroundDmController extends Controller
         return new BackgroundDmResource($background);
     }
 
-    public function show(BackgroundDm $dmId)
+    public function show(int $dmId)
     {
         $background = BackgroundDm::where('dm_id', $dmId)->first();
 
