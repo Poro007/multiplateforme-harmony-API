@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\BackgroundDmResource;
 use App\Models\BackgroundDm;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class BackgroundDmController extends Controller
@@ -41,7 +42,7 @@ class BackgroundDmController extends Controller
         return new BackgroundDmResource($background);
     }
 
-    public function show(int $dmId)
+    public function show(int $dmId): JsonResponse|BackgroundDmResource
     {
         $background = BackgroundDm::where('dm_id', $dmId)->first();
 
