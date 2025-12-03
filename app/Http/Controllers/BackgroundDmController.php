@@ -15,6 +15,12 @@ class BackgroundDmController extends Controller
             'couleur' => ['required', 'string'],
         ]);
 
+        $background = BackgroundDm::where('dm_id', $request->dm_id)->first();
+
+        if ($background) {
+            return new BackgroundDmResource($background);
+        }
+
         $background = BackgroundDm::create([
             'dm_id' =>  $request->dm_id,
             'couleur' =>  $request->couleur,
@@ -35,9 +41,18 @@ class BackgroundDmController extends Controller
         return new BackgroundDmResource($background);
     }
 
-    public function show(BackgroundDm $dmId) : BackgroundDmResource
+    public function show(BackgroundDm $dmId)
     {
-        return new BackgroundDmResource($dmId);
+        $background = BackgroundDm::where('dm_id', $dmId)->first();
+
+        if (!$background) {
+            return response()->json([
+                'dm_id' => $dmId,
+                'couleur' => null,
+            ]);
+        }
+
+        return new BackgroundDmResource($background);
     }
 }
 
