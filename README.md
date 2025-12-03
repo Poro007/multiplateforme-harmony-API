@@ -31,6 +31,7 @@ composer install --ignore-platform-reqs`
 7. Démarrer les conteneurs Docker dans wsl avec `sail up -d --build` ou `./vendor/bin/sail up -d --build`
 8. faire la commande : `docker compose exec app php artisan migrate`
 8. Lancer les migrations et les seeders dans wsl avec `docker compose exec app php artisan migrate:fresh --seed --force`
+9. Coter électron, on doit créer toute les paires de clés rsa en se connectan à chaque compte un par un en utilisant les identifiants des seeders.
 
 
 ## UTILISATION
