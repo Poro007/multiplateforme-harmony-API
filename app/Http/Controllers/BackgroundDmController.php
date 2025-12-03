@@ -13,7 +13,7 @@ class BackgroundDmController extends Controller
     {
         $request->validate([
             'dm_id' => ['required', 'integer'],
-            'couleur' => ['required', 'string'],
+            'couleur' => ['required', 'string', 'nullable'],
         ]);
 
         $background = BackgroundDm::where('dm_id', $request->dm_id)->first();
