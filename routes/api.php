@@ -130,7 +130,6 @@ Route::middleware('auth:sanctum')->group(function () {
         ->group(function () {
             Route::post('/', 'store');
             Route::get('/{dmId}', 'show');
-            Route::put('/{dmId}', 'update');
         });
 
 });
