@@ -1,10 +1,12 @@
 # Harmony API
 
 ## OBJECTIF
-Cette API alimente l’application de chat Harmony, avec des endpoints pour la gestion des utilisateurs, des messages, 
+
+Cette API alimente l’application de chat Harmony, avec des endpoints pour la gestion des utilisateurs, des messages,
 des fonctionnalités temps réel et permet d'avoir de la persistance de données sans utiliser des sessions.
 
 ## STACK TECHNIQUE
+
 - PHP 8.2+
 - Laravel 12
 - MySQL
@@ -14,11 +16,13 @@ des fonctionnalités temps réel et permet d'avoir de la persistance de données
 - Docker (pour le développement local)
 
 ## PRÉREQUIS
+
 - Docker & Docker Compose
 - Composer
 - Git
 
 ## INSTALLATION LOCALE
+
 1. Cloner le dépôt : https://github.com/Poro007/multiplateforme-harmony-API.git
 2. Ouvrir le projet dans un IDE (ex: VSCode, PHPStorm, ECT)
 3. Ouvrir un terminal dans l'IDE et faire un `npm install`
@@ -31,10 +35,11 @@ composer install --ignore-platform-reqs`
 7. Démarrer les conteneurs Docker dans wsl avec `sail up -d --build` ou `./vendor/bin/sail up -d --build`
 8. faire la commande : `docker compose exec app php artisan migrate`
 8. Lancer les migrations et les seeders dans wsl avec `docker compose exec app php artisan migrate:fresh --seed --force`
-9. Coter électron, on doit créer toute les paires de clés rsa en se connectan à chaque compte un par un en utilisant les identifiants des seeders.
-
+9. Coter électron, on doit créer toute les paires de clés rsa en se connectan à chaque compte un par un en utilisant les
+   identifiants des seeders.
 
 ## UTILISATION
+
 - L’API est disponible sur `https://definitelynotharmony.dev/api`.
 - L’authentification se fait via Laravel Sanctum.
 - Endpoints principaux :
@@ -45,18 +50,22 @@ composer install --ignore-platform-reqs`
     - `DELETE /api/salons_members/salons/members` — Retirer un utilisateur d’un salon
 
 ## TESTS
- - Les tests sont fait avec postman surtout. Par la suite, ils sont fait directement avec le client.
+
+- Les tests sont fait avec postman surtout. Par la suite, ils sont fait directement avec le client.
 
 ## LIMITATIONS & AMÉLIORATIONS FUTURES
+
 - Certains endpoints sont lents : optimisation prévue.
 - Ajouter des tests unitaires et d’intégration (maybe).
 
 ## UML
+
 ![img_4.png](img_4.png)
 
 ## DETTE TECHNIQUE
 
 ## AUTEURS
+
 - Eddi Rousseau
 - Alex Heroux
 - Maxime Nobert
