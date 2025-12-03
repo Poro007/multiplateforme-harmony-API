@@ -2,6 +2,7 @@
 
 use App\Events\HelloWorldEvent;
 use App\Http\Controllers\DmController;
+use App\Http\Controllers\FriendController;
 use App\Http\Controllers\MessageController;
 use App\Http\Controllers\PrivateKeyController;
 use App\Http\Controllers\PublicKeyController;
@@ -114,6 +115,16 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/public/notMembers/{user}', 'getSalonsPublicUserNotMember');
         });
 
+    Route::prefix('friends')
+        ->controller(FriendController::class)
+        ->group(function () {
+            Route::get('/', 'listFriends');
+            Route::get('/requests', 'pendingRequests');
+            Route::get('/sent-requests', 'sentPendingRequests');
+            Route::post('/send', 'sendRequest');
+            Route::put('/accept/{id}', 'acceptRequest');
+            Route::put('/decline/{id}', 'declineRequest');
+    });
 });
 
 Route::get('/heartbeat', function () {
