@@ -10,6 +10,7 @@ use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserProfilePictureController;
 use App\Http\Middleware\isAdmin;
 use App\Models\UserProfilePicture;
 use Illuminate\Http\Request;
@@ -145,7 +146,7 @@ Route::middleware('auth:sanctum')->group(function () {
         });
 
     Route::prefix('user-profile-picture')
-        ->controller(UserProfilePicture::class)
+        ->controller(UserProfilePictureController::class)
         ->group(function () {
             Route::delete('/{user}', 'destroy')->middleware(isAdmin::class);
             Route::get('/{user}', 'show');
