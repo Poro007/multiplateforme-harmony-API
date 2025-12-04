@@ -11,6 +11,7 @@ use App\Http\Controllers\SalonMembersController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\isAdmin;
+use App\Models\UserProfilePicture;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Redis;
@@ -141,6 +142,14 @@ Route::middleware('auth:sanctum')->group(function () {
         ->group(function () {
             Route::post('/', 'store');
             Route::get('/{dmId}', 'show');
+        });
+
+    Route::prefix('user-profile-picture')
+        ->controller(UserProfilePicture::class)
+        ->group(function () {
+            Route::delete('/{user}', 'destroy')->middleware(isAdmin::class);
+            Route::get('/{user}', 'show');
+            Route::post('/', 'store');
         });
 
 });
