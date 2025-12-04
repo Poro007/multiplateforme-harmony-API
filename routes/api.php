@@ -153,6 +153,16 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::post('/', 'store');
         });
 
+    Route::prefix('friends')
+        ->controller(FriendController::class)
+        ->group(function () {
+            Route::get('/', 'listFriends');
+            Route::get('/requests', 'pendingRequests');
+            Route::get('/sent-requests', 'sentPendingRequests');
+            Route::post('/send', 'sendRequest');
+            Route::put('/accept/{id}', 'acceptRequest');
+            Route::put('/decline/{id}', 'declineRequest');
+    });
 });
 
 Route::get('/heartbeat', function () {
