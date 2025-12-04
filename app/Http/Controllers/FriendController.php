@@ -16,24 +16,19 @@ class FriendController extends Controller
             return response()->json(['message' => "Impossible de s'ajouter soi-même"], 400);
         }
 
-        $existing = Friend::where([
-            ['sender_id', $senderId],
-            ['receiver_id', $receiverId]
-        ])->orWhere([
-            ['sender_id', $receiverId],
-            ['receiver_id', $senderId]
-        ])->first();
+        $friend = Friend::firstOrCreate(
+            [
+                'sender_id' => $senderId,
+                'receiver_id' => $receiverId
+            ],
+            ['status' => 'pending']
+        );
 
-        if ($existing) {
-            return response()->json(['message' => 'Relation déjà existante'], 400);
+        if ($friend->wasRecentlyCreated) {
+            return response()->json(['message' => 'Demande envoyée']);
+        } else {
+            return response()->json(['message' => 'Relation déjà existante']);
         }
-
-        Friend::create([
-            'sender_id' => $senderId,
-            'receiver_id' => $receiverId
-        ]);
-
-        return response()->json(['message' => 'Demande envoyée']);
     }
 
     public function sentPendingRequests()
