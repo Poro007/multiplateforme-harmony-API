@@ -1,6 +1,6 @@
 <?php
 
-use App\Events\HelloWorldEvent;
+use App\Http\Controllers\BackgroundDmController;
 use App\Http\Controllers\DmController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\MessageController;
@@ -126,6 +126,13 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/public/notMembers/{user}', 'getSalonsPublicUserNotMember');
         });
 
+    Route::prefix('backgroundDm')
+        ->controller(BackgroundDmController::class)
+        ->group(function () {
+            Route::post('/', 'store');
+            Route::get('/{dmId}', 'show');
+        });
+
     Route::prefix('friends')
         ->controller(FriendController::class)
         ->group(function () {
@@ -142,16 +149,4 @@ Route::get('/heartbeat', function () {
     Redis::publish('heartbeat.1', json_encode([
         'type' => 'heartbeat',
     ]));
-});
-
-// essaye de faire fonctionner le broadcast
-Route::post('/subscribe', function (Request $request) {
-    // This could return an auth token or confirmation for channel subscription
-    // For demo, return a success response
-    return response()->json(['subscribed' => true, 'channel' => 'hello-world']);
-});
-
-Route::post('/send-hello', function () {
-    broadcast(new HelloWorldEvent('Hello World'))->toOthers();
-    return response()->json(['sent' => true]);
 });
