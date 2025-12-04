@@ -10,7 +10,9 @@ use App\Http\Controllers\SalonController;
 use App\Http\Controllers\SalonMembersController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserProfilePictureController;
 use App\Http\Middleware\isAdmin;
+use App\Models\UserProfilePicture;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Redis;
@@ -126,11 +128,29 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/public/notMembers/{user}', 'getSalonsPublicUserNotMember');
         });
 
+    Route::prefix('friends')
+        ->controller(FriendController::class)
+        ->group(function () {
+            Route::get('/', 'listFriends');
+            Route::get('/requests', 'pendingRequests');
+            Route::get('/sent-requests', 'sentPendingRequests');
+            Route::post('/send', 'sendRequest');
+            Route::put('/accept/{id}', 'acceptRequest');
+            Route::put('/decline/{id}', 'declineRequest');
+    });
     Route::prefix('backgroundDm')
         ->controller(BackgroundDmController::class)
         ->group(function () {
             Route::post('/', 'store');
             Route::get('/{dmId}', 'show');
+        });
+
+    Route::prefix('user-profile-picture')
+        ->controller(UserProfilePictureController::class)
+        ->group(function () {
+            Route::delete('/{user}', 'destroy')->middleware(isAdmin::class);
+            Route::get('/{user}', 'show');
+            Route::post('/', 'store');
         });
 
     Route::prefix('friends')
