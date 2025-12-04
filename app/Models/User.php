@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -25,4 +24,27 @@ class User extends Authenticatable
         'is_admin' => 'boolean',
         'get_notifications' => 'boolean',
     ];
+
+    public function sentFriendRequests()
+    {
+        return $this->hasMany(Friend::class, 'sender_id');
+    }
+
+    public function receivedFriendRequests()
+    {
+        return $this->hasMany(Friend::class, 'receiver_id');
+    }
+
+    public function friends()
+    {
+        return User::whereHas('sentFriendRequests', function ($q) {
+            $q->where('status', 'accepted')
+                ->where('receiver_id', $this->id);
+        })
+            ->orWhereHas('receivedFriendRequests', function ($q) {
+                $q->where('status', 'accepted')
+                    ->where('sender_id', $this->id);
+            })
+            ->get();
+    }
 }
